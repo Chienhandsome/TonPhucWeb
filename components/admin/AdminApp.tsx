@@ -36,6 +36,13 @@ import {
 } from "@/lib/cms/config";
 import RecordEditor from "./RecordEditor";
 import MediaLibrary from "./MediaLibrary";
+import { BulkBar, RowControls, RowPick } from "./ListActions";
+import {
+  batchReport,
+  categoryTree,
+  runBatch,
+  sortByOrder,
+} from "@/lib/cms/list";
 import dynamic from "next/dynamic";
 const DataTools = dynamic(() => import("./DataTools"), {
   ssr: false,
@@ -68,6 +75,14 @@ const navIcons: Record<string, LucideIcon> = {
   "tai-khoan": UserRound,
 };
 const settingKinds = ["company", "social", "seo", "redirect"];
+// Cấu hình hệ thống: máy chủ không cho đưa vào thùng rác.
+const noTrashKinds = [
+  "page",
+  "seo",
+  "system_image",
+  "company",
+  "slider_settings",
+];
 const settingExtras = ["du-lieu", "nhat-ky", "tai-khoan"];
 const isSettingSection = (section: string) =>
   settingExtras.includes(section) ||
@@ -108,7 +123,15 @@ function AdminWorkspace({
   const module = modules.find((m) => m.route === section);
   const [moveFrom, setMoveFrom] = useState<CmsRecord | null>(null),
     [moveTo, setMoveTo] = useState("");
-  const load = useCallback(async () => {
+  const [selected, setSelected] = useState<string[]>([]),
+    [savingIds, setSavingIds] = useState<string[]>([]),
+    [bulkRunning, setBulkRunning] = useState(false);
+  // Ref khóa ngay lập tức, không đợi React vẽ lại.
+  const savingRef = useRef(new Set<string>()),
+    bulkRef = useRef(false),
+    loadSeq = useRef(0),
+    latestLoad = useRef<Promise<void>>();
+  const fetchRecords = useCallback(async () => {
     const sb = cmsBrowser();
     const all: CmsRecord[] = [];
     for (let from = 0; ; from += 500) {
@@ -121,8 +144,18 @@ function AdminWorkspace({
       all.push(...data);
       if (data.length < 500) break;
     }
-    setRecords(all);
+    return all;
   }, []);
+  // Nhiều dòng có thể lưu cùng lúc: chỉ nhận kết quả của lần tải mới nhất.
+  const load = useCallback((): Promise<void> => {
+    const seq = ++loadSeq.current;
+    const run: Promise<void> = fetchRecords().then((all) => {
+      if (seq !== loadSeq.current) return latestLoad.current;
+      setRecords(all);
+    });
+    latestLoad.current = run;
+    return run;
+  }, [fetchRecords]);
   useEffect(() => {
     const sb = cmsBrowser();
     const initialize = async () => {
@@ -182,6 +215,8 @@ function AdminWorkspace({
     setStatus("");
     setCategory("");
     setSecondary("");
+    setSelected([]);
+    setMessage("");
     setMenu(false);
     setSettingsOpen(isSettingSection(section));
   }, [section]);
@@ -264,16 +299,111 @@ function AdminWorkspace({
       )
     )
       return;
-    await action(async () => {
-      const { error } = await cmsBrowser().rpc("cms_trash", {
-        item_id: r.id,
-        expected_version: r.version,
-        operation,
-      });
+    await rowAction(
+      r,
+      () =>
+        cmsBrowser().rpc("cms_trash", {
+          item_id: r.id,
+          expected_version: r.version,
+          operation,
+        }),
+      "Đã hoàn thành.",
+    );
+  }
+  const report = (text: string) =>
+    setMessage((old) => (old ? `${old}\n${text}` : text));
+  // Khóa theo từng dòng; không tự thử lại hay lấy phiên bản mới để ghi đè.
+  async function rowAction(
+    r: CmsRecord,
+    work: () => PromiseLike<{ error: { message: string } | null }>,
+    success?: string,
+  ) {
+    if (bulkRef.current || savingRef.current.has(r.id)) return false;
+    savingRef.current.add(r.id);
+    setSavingIds(Array.from(savingRef.current));
+    setMessage("");
+    let saved = false;
+    try {
+      const { error } = await work();
       if (error) throw error;
+      saved = true;
       await load();
-      setMessage("Đã hoàn thành.");
-    });
+      if (success) report(success);
+    } catch (e) {
+      let text = saved
+        ? `Đã lưu “${r.title}” nhưng không tải lại được danh sách: ${e.message}`
+        : `Thao tác với “${r.title}” chưa thành công: ${e.message}`;
+      if (!saved)
+        try {
+          await load();
+        } catch {
+          text += "\nKhông tải lại được danh sách. Hãy tải lại trang.";
+        }
+      report(text);
+    } finally {
+      savingRef.current.delete(r.id);
+      setSavingIds(Array.from(savingRef.current));
+    }
+    return saved;
+  }
+  const saveRecord = (r: CmsRecord, changes: Partial<CmsRecord>) =>
+    rowAction(r, () =>
+      cmsBrowser().rpc("cms_save", { payload: { ...r, ...changes } }),
+    );
+  async function bulk(items: CmsRecord[], operation: "hide" | "show" | "trash") {
+    if (bulkRef.current || savingRef.current.size || !items.length) return;
+    const drafts = items.filter((r) => r.status === "draft").length;
+    if (
+      !confirm(
+        operation === "trash"
+          ? `Đưa ${items.length} mục đã chọn vào thùng rác?`
+          : operation === "hide"
+            ? `Ẩn ${items.length} mục đã chọn?`
+            : `Hiện ${items.length} mục đã chọn?${drafts ? ` Trong đó ${drafts} bản nháp sẽ được đăng.` : ""}`,
+      )
+    )
+      return;
+    const target = operation === "hide" ? "hidden" : "published";
+    bulkRef.current = true;
+    setBulkRunning(true);
+    setMessage("");
+    try {
+      const result = await runBatch(
+        items,
+        async (r) => {
+          const { error } =
+            operation === "trash"
+              ? await cmsBrowser().rpc("cms_trash", {
+                  item_id: r.id,
+                  expected_version: r.version,
+                  operation,
+                })
+              : await cmsBrowser().rpc("cms_save", {
+                  payload: { ...r, status: target },
+                });
+          if (error) throw error;
+        },
+        (r) => operation !== "trash" && r.status === target,
+      );
+      setSelected(result.failed.map((f) => f.item.id));
+      let text = batchReport(
+        operation === "trash"
+          ? "Đã đưa vào thùng rác"
+          : operation === "hide"
+            ? "Đã ẩn"
+            : "Đã hiện",
+        result,
+      );
+      try {
+        await load();
+      } catch (e) {
+        text += `\nKhông tải lại được danh sách: ${e.message}`;
+      }
+      setMessage(text);
+    } finally {
+      bulkRef.current = false;
+      setBulkRunning(false);
+    }
   }
   const active = records.filter((r) => !r.deleted_at);
   if (checking)
@@ -347,17 +477,35 @@ function AdminWorkspace({
       (!secondary || r.data.secondary_category_id === secondary) &&
       (!featured || r.data.featured),
   );
-  if (module?.kind === "product_category" && !query && !status && !category) {
-    const rows = list;
-    list = rows
-      .filter((r) => !r.data.parent_id)
-      .sort((a, b) => (a.data.sort_order || 0) - (b.data.sort_order || 0))
-      .flatMap((r) => [r, ...rows.filter((c) => c.data.parent_id === r.id)]);
-  }
+  const sortable =
+    section !== "thung-rac" &&
+    !!module?.fields.some((f) => f.key === "sort_order");
+  if (sortable)
+    list =
+      module.kind === "product_category" &&
+      !query &&
+      !status &&
+      !category &&
+      !secondary &&
+      !featured
+        ? categoryTree(list)
+        : sortByOrder(list);
   if (alpha)
     list = [...list].sort((a, b) => a.title.localeCompare(b.title, "vi"));
   const pages = Math.max(1, Math.ceil(list.length / 20));
   const current = Math.min(page, pages);
+  const visible = list.slice((current - 1) * 20, current * 20);
+  const selectable =
+    section !== "thung-rac" && !!module && !module.singleton;
+  const rowControls = sortable && module.kind !== "seo";
+  // Chỉ tính mục đang nhìn thấy, không bao giờ thao tác trên mục khuất.
+  const picked = selectable
+    ? visible.filter((r) => selected.includes(r.id))
+    : [];
+  const goToPage = (next: number) => {
+    setPage(next);
+    setSelected([]);
+  };
   const recent = active
     .filter((r) => ["product", "article"].includes(r.kind))
     .slice(0, 10);
@@ -491,9 +639,14 @@ function AdminWorkspace({
           </div>
         </nav>
         <div className="cms-workspace">
-          <p role="status" className="cms-error">
-            {message}
-          </p>
+          <div className={`cms-toast ${message ? "has-message" : ""}`}>
+            <p role="status">{message}</p>
+            {message && (
+              <button type="button" onClick={() => setMessage("")}>
+                Đóng
+              </button>
+            )}
+          </div>
           {section === "tong-quan" ? (
             <>
               <h1>Tổng quan</h1>
@@ -662,6 +815,7 @@ function AdminWorkspace({
                 {module && (
                   <button
                     className="cms-primary"
+                    disabled={bulkRunning}
                     onClick={() =>
                       setEditing(
                         module.singleton
@@ -704,7 +858,7 @@ function AdminWorkspace({
                   </label>
                   <div className="cms-actions">
                     <button
-                      disabled={busy || !moveTo}
+                      disabled={busy || bulkRunning || !moveTo}
                       onClick={() =>
                         action(async () => {
                           const { data, error } = await cmsBrowser().rpc(
@@ -724,14 +878,15 @@ function AdminWorkspace({
                   </div>
                 </section>
               )}
-              <div className="cms-filters">
+              <fieldset className="cms-filters" disabled={bulkRunning}>
+                <legend className="cms-sr-only">Lọc danh sách</legend>
                 <label>
                   Tìm không dấu
                   <input
                     value={query}
                     onChange={(e) => {
                       setQuery(e.target.value);
-                      setPage(1);
+                      goToPage(1);
                     }}
                   />
                 </label>
@@ -741,7 +896,7 @@ function AdminWorkspace({
                     value={status}
                     onChange={(e) => {
                       setStatus(e.target.value);
-                      setPage(1);
+                      goToPage(1);
                     }}
                   >
                     <option value="">Tất cả</option>
@@ -758,7 +913,7 @@ function AdminWorkspace({
                       onChange={(e) => {
                         setCategory(e.target.value);
                         setSecondary("");
-                        setPage(1);
+                        goToPage(1);
                       }}
                     >
                       <option value="">Tất cả</option>
@@ -785,7 +940,7 @@ function AdminWorkspace({
                       value={secondary}
                       onChange={(e) => {
                         setSecondary(e.target.value);
-                        setPage(1);
+                        goToPage(1);
                       }}
                     >
                       <option value="">Tất cả</option>
@@ -810,7 +965,7 @@ function AdminWorkspace({
                     checked={featured}
                     onChange={(e) => {
                       setFeatured(e.target.checked);
-                      setPage(1);
+                      goToPage(1);
                     }}
                   />{" "}
                   Nổi bật
@@ -819,145 +974,191 @@ function AdminWorkspace({
                   <input
                     type="checkbox"
                     checked={alpha}
-                    onChange={(e) => setAlpha(e.target.checked)}
+                    onChange={(e) => {
+                      setAlpha(e.target.checked);
+                      setSelected([]);
+                    }}
                   />{" "}
                   Tên A–Z
                 </label>
-              </div>
+              </fieldset>
+              {selectable && (
+                <BulkBar
+                  selected={picked.length}
+                  total={visible.length}
+                  running={bulkRunning}
+                  disabled={busy || bulkRunning || savingIds.length > 0}
+                  canTrash={!noTrashKinds.includes(module.kind)}
+                  onSelectAll={(checked) =>
+                    setSelected(checked ? visible.map((r) => r.id) : [])
+                  }
+                  onHide={() => bulk(picked, "hide")}
+                  onShow={() => bulk(picked, "show")}
+                  onTrash={() => bulk(picked, "trash")}
+                />
+              )}
               <div className="cms-list">
-                {list.slice((current - 1) * 20, current * 20).map((r) => (
-                  <article
-                    key={r.id}
-                    className={r.data.parent_id ? "cms-child" : ""}
-                  >
-                    {r.data.image && (
-                      <img src={r.data.image} alt="" width={80} height={70} />
-                    )}
-                    <div>
-                      <strong>{r.title}</strong>
-                      <p>
-                        {r.status === "published"
-                          ? "Hiển thị"
-                          : r.status === "draft"
-                            ? "Nháp"
-                            : "Ẩn"}{" "}
-                        {r.data.featured ? "· Nổi bật" : ""} ·{" "}
-                        {new Date(r.updated_at).toLocaleString("vi-VN")}
-                      </p>
-                      <small>{r.slug}</small>
-                      <p>
-                        {[
-                          r.data.category_id,
-                          r.data.secondary_category_id,
-                          r.data.parent_id,
-                        ]
-                          .filter(Boolean)
-                          .map((id) => active.find((c) => c.id === id)?.title)
-                          .join(" / ")}
-                      </p>
-                      {["product_category", "article_category", "tag"].includes(
-                        r.kind,
-                      ) && (
-                        <p>
-                          {
-                            active.filter(
-                              (p) =>
-                                p.data.category_id === r.id ||
-                                p.data.secondary_category_id === r.id ||
-                                (p.data.tag_ids || []).includes(r.id),
-                            ).length
-                          }{" "}
-                          nội dung đang dùng
-                        </p>
+                {visible.map((r) => {
+                  const saving = savingIds.includes(r.id);
+                  const locked = busy || bulkRunning || saving;
+                  return (
+                    <article
+                      key={r.id}
+                      className={r.data.parent_id ? "cms-child" : ""}
+                    >
+                      {selectable && (
+                        <RowPick
+                          title={r.title}
+                          checked={selected.includes(r.id)}
+                          disabled={bulkRunning}
+                          onChange={(checked) =>
+                            setSelected((old) =>
+                              checked
+                                ? [...old, r.id]
+                                : old.filter((id) => id !== r.id),
+                            )
+                          }
+                        />
                       )}
-                      {recordWarnings(r).map((w) => (
-                        <span className="cms-badge" key={w}>
-                          {w}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="cms-actions">
-                      {r.deleted_at ? (
-                        <>
-                          <span>
-                            Đã xóa:{" "}
-                            {new Date(r.deleted_at).toLocaleDateString("vi-VN")}
-                            {Date.now() - new Date(r.deleted_at).getTime() >
-                            30 * 86400000
-                              ? " · Quá 30 ngày, đang chờ xóa thủ công"
-                              : ""}
+                      {r.data.image && (
+                        <img src={r.data.image} alt="" width={80} height={70} />
+                      )}
+                      <div>
+                        <strong>{r.title}</strong>
+                        <p>
+                          {r.status === "published"
+                            ? "Hiển thị"
+                            : r.status === "draft"
+                              ? "Nháp"
+                              : "Ẩn"}{" "}
+                          {r.data.featured ? "· Nổi bật" : ""} ·{" "}
+                          {new Date(r.updated_at).toLocaleString("vi-VN")}
+                        </p>
+                        <small>{r.slug}</small>
+                        <p>
+                          {[
+                            r.data.category_id,
+                            r.data.secondary_category_id,
+                            r.data.parent_id,
+                          ]
+                            .filter(Boolean)
+                            .map((id) => active.find((c) => c.id === id)?.title)
+                            .join(" / ")}
+                        </p>
+                        {["product_category", "article_category", "tag"].includes(
+                          r.kind,
+                        ) && (
+                          <p>
+                            {
+                              active.filter(
+                                (p) =>
+                                  p.data.category_id === r.id ||
+                                  p.data.secondary_category_id === r.id ||
+                                  (p.data.tag_ids || []).includes(r.id),
+                              ).length
+                            }{" "}
+                            nội dung đang dùng
+                          </p>
+                        )}
+                        {recordWarnings(r).map((w) => (
+                          <span className="cms-badge" key={w}>
+                            {w}
                           </span>
-                          <button
-                            disabled={busy}
-                            onClick={() => trash(r, "restore")}
-                          >
-                            Khôi phục
-                          </button>
-                          <button
-                            className="cms-danger"
-                            disabled={busy}
-                            onClick={() => trash(r, "purge")}
-                          >
-                            Xóa vĩnh viễn
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => {
-                              setEditing(r);
-                              router.replace(`/admin/${section}`);
-                            }}
-                          >
-                            Sửa
-                          </button>
-                          <button
-                            disabled={busy}
-                            onClick={() =>
-                              action(async () => {
-                                const { error } = await cmsBrowser().rpc(
-                                  "cms_save",
-                                  {
-                                    payload: {
-                                      ...r,
-                                      status:
-                                        r.status === "published"
-                                          ? "hidden"
-                                          : "published",
-                                    },
-                                  },
-                                );
-                                if (error) throw error;
-                                await load();
-                              })
-                            }
-                          >
-                            {r.status === "published" ? "Ẩn" : "Hiện"}
-                          </button>
-                          <button
-                            className="cms-danger"
-                            disabled={busy}
-                            onClick={() => trash(r, "trash")}
-                          >
-                            Thùng rác
-                          </button>
-                          {["product_category", "article_category"].includes(
-                            r.kind,
-                          ) && (
+                        ))}
+                      </div>
+                      <div className="cms-actions">
+                        {r.deleted_at ? (
+                          <>
+                            <span>
+                              Đã xóa:{" "}
+                              {new Date(r.deleted_at).toLocaleDateString("vi-VN")}
+                              {Date.now() - new Date(r.deleted_at).getTime() >
+                              30 * 86400000
+                                ? " · Quá 30 ngày, đang chờ xóa thủ công"
+                                : ""}
+                            </span>
                             <button
+                              disabled={locked}
+                              onClick={() => trash(r, "restore")}
+                            >
+                              Khôi phục
+                            </button>
+                            <button
+                              className="cms-danger"
+                              disabled={locked}
+                              onClick={() => trash(r, "purge")}
+                            >
+                              Xóa vĩnh viễn
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              disabled={locked}
                               onClick={() => {
-                                setMoveFrom(r);
-                                setMoveTo("");
+                                setEditing(r);
+                                router.replace(`/admin/${section}`);
                               }}
                             >
-                              Chuyển nội dung
+                              Sửa
                             </button>
-                          )}
-                        </>
+                            <button
+                              disabled={locked}
+                              onClick={() =>
+                                saveRecord(r, {
+                                  status:
+                                    r.status === "published"
+                                      ? "hidden"
+                                      : "published",
+                                })
+                              }
+                            >
+                              {r.status === "published" ? "Ẩn" : "Hiện"}
+                            </button>
+                            <button
+                              className="cms-danger"
+                              disabled={locked}
+                              onClick={() => trash(r, "trash")}
+                            >
+                              Thùng rác
+                            </button>
+                            {["product_category", "article_category"].includes(
+                              r.kind,
+                            ) && (
+                              <button
+                                disabled={locked}
+                                onClick={() => {
+                                  setMoveFrom(r);
+                                  setMoveTo("");
+                                }}
+                              >
+                                Chuyển nội dung
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                      {rowControls && (
+                        <RowControls
+                          record={r}
+                          saving={saving}
+                          disabled={locked}
+                          onFeatured={() =>
+                            saveRecord(r, {
+                              data: { ...r.data, featured: !r.data.featured },
+                            })
+                          }
+                          onOrder={(value) =>
+                            saveRecord(r, {
+                              data: { ...r.data, sort_order: value },
+                            })
+                          }
+                          onInvalid={setMessage}
+                        />
                       )}
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
               {!list.length && (
                 <p>
@@ -967,8 +1168,8 @@ function AdminWorkspace({
               )}
               <div className="cms-pagination">
                 <button
-                  disabled={current === 1}
-                  onClick={() => setPage(current - 1)}
+                  disabled={bulkRunning || current === 1}
+                  onClick={() => goToPage(current - 1)}
                 >
                   Trang trước
                 </button>
@@ -976,8 +1177,8 @@ function AdminWorkspace({
                   Trang {current} / {pages}, tổng {list.length} mục
                 </span>
                 <button
-                  disabled={current === pages}
-                  onClick={() => setPage(current + 1)}
+                  disabled={bulkRunning || current === pages}
+                  onClick={() => goToPage(current + 1)}
                 >
                   Trang sau
                 </button>

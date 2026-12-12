@@ -781,3 +781,115 @@ label:focus-within > .cms-file-button {
   border: 1px solid #8a9daf;
   padding: 8px 12px;
 }
+.cms-toast {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: 45vh;
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: #fff8dc;
+  border: 2px solid #09539a;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px #12344f33;
+}
+/* Không dùng display:none để trình đọc màn hình vẫn theo dõi vùng thông báo. */
+.cms-toast:not(.has-message) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.cms-toast p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cms-root .cms-toast button {
+  flex: none;
+  min-height: 48px;
+}
+.cms-root fieldset.cms-filters {
+  min-width: 0;
+  margin-inline: 0;
+}
+.cms-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cms-bulk {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.cms-root .cms-bulk label.cms-pick-all {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+}
+.cms-bulk-count {
+  min-width: 9.5em;
+  margin-right: auto;
+}
+.cms-root .cms-list label.cms-pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+}
+.cms-root .cms-list label.cms-pick input {
+  margin: 0;
+}
+.cms-row-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 12px;
+}
+.cms-root .cms-featured {
+  min-width: 205px;
+}
+.cms-root .cms-featured[aria-pressed="true"] {
+  background: #fff3c4;
+  border: 2px solid #674800;
+  color: #4b3c15;
+}
+.cms-root .cms-row-controls label.cms-order {
+  flex-direction: row;
+  align-items: center;
+}
+.cms-root .cms-order input {
+  width: 100px;
+}
+.cms-saving {
+  min-width: 7em;
+}
+@media (max-width: 600px) {
+  .cms-toast {
+    top: 8px;
+    right: 8px;
+    width: calc(100vw - 16px);
+  }
+}

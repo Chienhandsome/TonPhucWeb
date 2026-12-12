@@ -1,6 +1,16 @@
 # Trạng thái và bàn giao
 
-Cập nhật: 11/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
+Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
+
+## Thao tác nhanh trong danh sách admin (Vòng 1) — 12/12/2026
+
+Danh sách có nút Nổi bật và ô Thứ tự trên dòng, chọn nhiều mục để Ẩn/Hiện/đưa vào thùng rác, sắp theo
+thứ tự giống public. Dùng RPC sẵn có, không đổi SQL hay trang public. TypeScript, 16 Node tests và build đạt;
+đã thử admin local 360px/1440px trên Supabase thật bằng dữ liệu `QA-…` (đã đưa vào thùng rác, riêng
+`QA-Danh mục A` còn ở trạng thái Ẩn vì một sản phẩm trong thùng rác vẫn gắn vào nó).
+Đã thử public: sản phẩm nổi bật hiện/ẩn ở trang chủ đúng, thứ tự sản phẩm ở /san-pham đúng.
+Chưa thử thứ tự slider: tạo slider thử sẽ làm trang chủ thôi dùng banner mặc định cho tới khi xóa vĩnh viễn.
+Public chưa sắp bài viết và danh mục cấp 2 theo thứ tự. Người dùng đã nghiệm thu 12/12/2026.
 
 ## Soạn nháp bài viết bằng AI — 12/12/2026
 
