@@ -1,6 +1,30 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Building2,
+  ChevronDown,
+  ChevronUp,
+  CornerUpRight,
+  Database,
+  ExternalLink,
+  FileText,
+  FolderTree,
+  Folders,
+  History,
+  Image as ImageIcon,
+  ImagePlus,
+  Images,
+  LayoutDashboard,
+  Newspaper,
+  Package,
+  Search,
+  Share2,
+  Tag,
+  Trash2,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cmsBrowser } from "@/lib/cms/browser";
 import { getSupabase } from "@/lib/supabase";
@@ -24,6 +48,30 @@ const extras = [
   ["nhat-ky", "Nhật ký"],
   ["tai-khoan", "Tài khoản"],
 ];
+const navIcons: Record<string, LucideIcon> = {
+  "san-pham": Package,
+  "danh-muc": FolderTree,
+  "bai-viet": Newspaper,
+  "chuyen-muc": Folders,
+  tags: Tag,
+  trang: FileText,
+  banner: Images,
+  "anh-he-thong": ImageIcon,
+  "thu-vien": ImagePlus,
+  "thung-rac": Trash2,
+  "cong-ty": Building2,
+  "lien-ket": Share2,
+  seo: Search,
+  "chuyen-huong": CornerUpRight,
+  "du-lieu": Database,
+  "nhat-ky": History,
+  "tai-khoan": UserRound,
+};
+const settingKinds = ["company", "social", "seo", "redirect"];
+const settingExtras = ["du-lieu", "nhat-ky", "tai-khoan"];
+const isSettingSection = (section: string) =>
+  settingExtras.includes(section) ||
+  modules.some((m) => m.route === section && settingKinds.includes(m.kind));
 export default function AdminApp(props:{section?:string;allowRecovery?:boolean}) {
   if(!process.env.NEXT_PUBLIC_SUPABASE_URL||!(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY))return <section className="cms-login"><h1>Chưa cấu hình Supabase</h1><p>Thiết lập biến môi trường theo .env.example trước khi đăng nhập quản trị.</p></section>;
   return <AdminWorkspace {...props}/>;
@@ -54,7 +102,9 @@ function AdminWorkspace({
     [menu, setMenu] = useState(false),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
-    [resetMode, setResetMode] = useState(false);
+    [resetMode, setResetMode] = useState(false),
+    [settingsOpen, setSettingsOpen] = useState(() => isSettingSection(section));
+  const navRef = useRef<HTMLElement>(null);
   const module = modules.find((m) => m.route === section);
   const [moveFrom, setMoveFrom] = useState<CmsRecord | null>(null),
     [moveTo, setMoveTo] = useState("");
@@ -118,6 +168,14 @@ function AdminWorkspace({
     return () => listener.subscription.unsubscribe();
   }, [load]);
   useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menu]);
+  useEffect(() => {
     setEditing(null);
     setPage(1);
     setQuery("");
@@ -125,7 +183,13 @@ function AdminWorkspace({
     setCategory("");
     setSecondary("");
     setMenu(false);
+    setSettingsOpen(isSettingSection(section));
   }, [section]);
+  useEffect(() => {
+    navRef.current
+      ?.querySelector(".active")
+      ?.scrollIntoView({ block: "nearest" });
+  }, [section, user, settingsOpen, menu]);
   useEffect(() => {
     if (params.get("edit") && records.length) {
       const r = records.find((r) => r.id === params.get("edit"));
@@ -280,6 +344,59 @@ function AdminWorkspace({
     list = [...list].sort((a, b) => a.title.localeCompare(b.title, "vi"));
   const pages = Math.max(1, Math.ceil(list.length / 20));
   const current = Math.min(page, pages);
+  const recent = active
+    .filter((r) => ["product", "article"].includes(r.kind))
+    .slice(0, 10);
+  const needsFix = active.filter((r) => recordWarnings(r).length);
+  const emptyCats = active.filter(
+    (r) =>
+      ["product_category", "article_category"].includes(r.kind) &&
+      !active.some(
+        (p) =>
+          p.data.category_id === r.id || p.data.secondary_category_id === r.id,
+      ),
+  );
+  const contentKinds = [
+    "product",
+    "product_category",
+    "article",
+    "article_category",
+    "tag",
+    "page",
+    "slider",
+    "system_image",
+  ];
+  const navLink = (path: string, label: string) => {
+    const Icon = navIcons[path];
+    return (
+      <Link
+        key={path}
+        className={section === path ? "active" : ""}
+        aria-current={section === path ? "page" : undefined}
+        href={`/admin/${path}`}
+      >
+        {Icon && <Icon aria-hidden size={22} />}
+        {label}
+      </Link>
+    );
+  };
+  const moduleLink = (m: (typeof modules)[number]) => navLink(m.route, m.label);
+  const extraLink = ([path, label]: string[]) => navLink(path, label);
+  const count = (kind: string) => active.filter((r) => r.kind === kind).length;
+  const attention = [
+    {
+      label: "Mục chưa đăng (bản nháp)",
+      href: "/admin/bai-viet",
+      value: active.filter((r) => r.status === "draft").length,
+    },
+    {
+      label: "Sản phẩm, bài viết chưa có ảnh",
+      href: "/admin/san-pham",
+      value: active.filter(
+        (r) => ["product", "article"].includes(r.kind) && !r.data.image,
+      ).length,
+    },
+  ];
   return (
     <div className="cms-root">
       <header className="cms-header">
@@ -287,6 +404,7 @@ function AdminWorkspace({
         <button
           className="cms-menu"
           aria-expanded={menu}
+          aria-controls="cms-sidebar"
           onClick={() => setMenu(!menu)}
         >
           Menu quản trị
@@ -306,38 +424,57 @@ function AdminWorkspace({
       </header>
       <div className="cms-layout">
         <nav
+          id="cms-sidebar"
+          ref={navRef}
           className={`cms-sidebar ${menu ? "is-open" : ""}`}
           aria-label="Quản trị"
         >
-          <Link
-            className={section === "tong-quan" ? "active" : ""}
-            href="/admin"
-          >
-            Tổng quan
-          </Link>
-          {modules
-            .filter((m) => m.kind !== "slider_settings")
-            .map((m) => (
-              <Link
-                key={m.kind}
-                className={section === m.route ? "active" : ""}
-                href={`/admin/${m.route}`}
-              >
-                {m.label}
-              </Link>
-            ))}
-          {extras.map(([path, label]) => (
+          <div className="cms-nav-scroll">
+            <p className="cms-nav-group">Xem nhanh</p>
             <Link
-              key={path}
-              className={section === path ? "active" : ""}
-              href={`/admin/${path}`}
+              className={section === "tong-quan" ? "active" : ""}
+              aria-current={section === "tong-quan" ? "page" : undefined}
+              href="/admin"
             >
-              {label}
+              <LayoutDashboard aria-hidden size={22} />
+              Tổng quan
             </Link>
-          ))}
-          <a href="/" target="_blank" rel="noreferrer">
-            Xem web công khai ↗
-          </a>
+            <a href="/" target="_blank" rel="noreferrer">
+              <ExternalLink aria-hidden size={22} />
+              Xem trang web
+            </a>
+            <p className="cms-nav-group">Nội dung</p>
+            {modules
+              .filter((m) => contentKinds.includes(m.kind))
+              .map(moduleLink)}
+            {extras
+              .filter(([path]) => ["thu-vien", "thung-rac"].includes(path))
+              .map(extraLink)}
+          </div>
+          <div className="cms-nav-settings">
+            <button
+              type="button"
+              className="cms-nav-toggle"
+              aria-expanded={settingsOpen}
+              aria-controls="cms-nav-settings-list"
+              onClick={() => setSettingsOpen(!settingsOpen)}
+            >
+              Cài đặt
+              {settingsOpen ? (
+                <ChevronUp aria-hidden size={24} />
+              ) : (
+                <ChevronDown aria-hidden size={24} />
+              )}
+            </button>
+            <div id="cms-nav-settings-list" hidden={!settingsOpen}>
+              {modules
+                .filter((m) => settingKinds.includes(m.kind))
+                .map(moduleLink)}
+              {extras
+                .filter(([path]) => settingExtras.includes(path))
+                .map(extraLink)}
+            </div>
+          </div>
         </nav>
         <div className="cms-workspace">
           <p role="status" className="cms-error">
@@ -346,6 +483,25 @@ function AdminWorkspace({
           {section === "tong-quan" ? (
             <>
               <h1>Tổng quan</h1>
+              <h2>Bạn muốn làm gì?</h2>
+              <div className="cms-quick">
+                <Link className="is-main" href="/admin/san-pham?new=1">
+                  <Package aria-hidden size={32} />
+                  <strong>Thêm sản phẩm</strong>
+                  <span>Đăng một mặt hàng mới</span>
+                </Link>
+                <Link href="/admin/bai-viet?new=1">
+                  <Newspaper aria-hidden size={32} />
+                  <strong>Thêm bài viết</strong>
+                  <span>Viết tin tức mới</span>
+                </Link>
+                <Link href="/admin/banner?new=1">
+                  <Images aria-hidden size={32} />
+                  <strong>Thêm banner</strong>
+                  <span>Ảnh lớn ở trang chủ</span>
+                </Link>
+              </div>
+              <h2>Nội dung đang có</h2>
               <div className="cms-stats">
                 {[
                   ["product", "Sản phẩm"],
@@ -356,92 +512,82 @@ function AdminWorkspace({
                     key={kind}
                     href={`/admin/${modules.find((m) => m.kind === kind)?.route}`}
                   >
-                    <strong>
-                      {active.filter((r) => r.kind === kind).length}
-                    </strong>
+                    <strong>{count(kind)}</strong>
                     {label}
                   </Link>
                 ))}
-                <Link href="/admin/bai-viet">
-                  <strong>
-                    {active.filter((r) => r.status === "draft").length}
-                  </strong>
-                  Bản nháp
-                </Link>
-                <Link href="/admin/san-pham">
-                  <strong>
-                    {
-                      active.filter(
-                        (r) =>
-                          ["product", "article"].includes(r.kind) &&
-                          !r.data.image,
-                      ).length
-                    }
-                  </strong>
-                  Thiếu ảnh
-                </Link>
+              </div>
+              <div className="cms-stats cms-attention">
+                {attention.map((a) => (
+                  <Link
+                    key={a.label}
+                    className={a.value ? "needs-work" : ""}
+                    href={a.href}
+                  >
+                    <strong>{a.value}</strong>
+                    {a.label}
+                    {a.value > 0 && (
+                      <span className="cms-badge">Cần bổ sung</span>
+                    )}
+                  </Link>
+                ))}
+              </div>
+              <div className="cms-columns">
+                <section>
+                <h2>Mới sửa gần nhất</h2>
+                {recent.length ? (
+                  recent.map((r) => (
+                    <p key={r.id}>
+                      <Link
+                        href={`/admin/${modules.find((m) => m.kind === r.kind)?.route}?edit=${r.id}`}
+                      >
+                        {r.title}
+                      </Link>{" "}
+                      · {r.kind === "product" ? "Sản phẩm" : "Bài viết"} ·{" "}
+                      {new Date(r.updated_at).toLocaleString("vi-VN")}
+                    </p>
+                  ))
+                ) : (
+                  <p className="cms-empty">
+                    Chưa có nội dung nào. Bấm “Thêm sản phẩm” hoặc “Thêm bài
+                    viết” ở trên để bắt đầu.
+                  </p>
+                )}
+                </section>
+                <section>
+                <h2>Cần xử lý</h2>
+                {needsFix.length || emptyCats.length ? (
+                  <>
+                    {needsFix.map((r) => (
+                      <p key={r.id}>
+                        <Link
+                          href={`/admin/${modules.find((m) => m.kind === r.kind)?.route}?edit=${r.id}`}
+                        >
+                          {r.title}: {recordWarnings(r).join(", ")}
+                        </Link>
+                      </p>
+                    ))}
+                    {emptyCats.map((r) => (
+                      <p key={r.id}>
+                        <Link
+                          href={`/admin/${modules.find((m) => m.kind === r.kind)?.route}?edit=${r.id}`}
+                        >
+                          Danh mục trống: {r.title}
+                        </Link>
+                      </p>
+                    ))}
+                  </>
+                ) : (
+                  <p className="cms-empty">
+                    Chưa có nội dung nào cần xử lý.
+                  </p>
+                )}
+                </section>
               </div>
               <p className="cms-note">
-                Số liệu database CMS mới, chưa gồm snapshot JSON/web cũ. Chưa
-                chuyển dữ liệu hàng loạt.
+                Các con số chỉ tính nội dung đã nhập vào trang quản trị mới,
+                chưa gồm nội dung đang có trên web cũ.
               </p>
-              <div className="cms-actions">
-                <Link className="cms-button" href="/admin/san-pham?new=1">
-                  Thêm sản phẩm
-                </Link>
-                <Link className="cms-button" href="/admin/bai-viet?new=1">
-                  Thêm bài viết
-                </Link>
-                <Link className="cms-button" href="/admin/banner?new=1">
-                  Thêm banner
-                </Link>
-              </div>
-              <h2>Mới sửa gần nhất</h2>
-              {active
-                .filter((r) => ["product", "article"].includes(r.kind))
-                .slice(0, 10)
-                .map((r) => (
-                  <p key={r.id}>
-                    <Link
-                      href={`/admin/${modules.find((m) => m.kind === r.kind)?.route}?edit=${r.id}`}
-                    >
-                      {r.title}
-                    </Link>{" "}
-                    · {r.kind === "product" ? "Sản phẩm" : "Bài viết"} ·{" "}
-                    {new Date(r.updated_at).toLocaleString("vi-VN")}
-                  </p>
-                ))}
-              <h2>Cần xử lý</h2>
-              {active
-                .filter((r) => recordWarnings(r).length)
-                .map((r) => (
-                  <p key={r.id}>
-                    <Link
-                      href={`/admin/${modules.find((m) => m.kind === r.kind)?.route}?edit=${r.id}`}
-                    >
-                      {r.title}: {recordWarnings(r).join(", ")}
-                    </Link>
-                  </p>
-                ))}
-              {active
-                .filter(
-                  (r) =>
-                    ["product_category", "article_category"].includes(r.kind) &&
-                    !active.some(
-                      (p) =>
-                        p.data.category_id === r.id ||
-                        p.data.secondary_category_id === r.id,
-                    ),
-                )
-                .map((r) => (
-                  <p key={r.id}>
-                    <Link
-                      href={`/admin/${modules.find((m) => m.kind === r.kind)?.route}?edit=${r.id}`}
-                    >
-                      Danh mục trống: {r.title}
-                    </Link>
-                  </p>
-                ))}
             </>
           ) : section === "thu-vien" ? (
             <MediaLibrary />

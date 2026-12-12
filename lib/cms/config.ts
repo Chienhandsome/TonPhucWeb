@@ -28,6 +28,7 @@ export type Field = {
     | "groups";
   options?: [string, string][];
   relation?: string;
+  help?: string;
 };
 export type Module = {
   kind: string;
@@ -55,7 +56,9 @@ const image = [
   f("gallery", "Ảnh phụ", "gallery"),
 ];
 const order = [
-  f("sort_order", "Thứ tự (nhỏ lên trước)", "number"),
+  f("sort_order", "Thứ tự hiển thị", "number", {
+    help: "Số nhỏ hiện trước, số lớn hiện sau. Để trống hoặc để 0 nếu không cần sắp xếp.",
+  }),
   f("featured", "Nổi bật", "checkbox"),
 ];
 export const modules: Module[] = [
@@ -289,7 +292,7 @@ export function publicationErrors(
 ) {
   const errors: string[] = [];
   if (!r.title.trim()) errors.push("Thiếu tiêu đề");
-  if (!r.slug) errors.push("Thiếu slug");
+  if (!r.slug) errors.push("Thiếu đường dẫn trên web");
   if (["product", "article", "slider"].includes(r.kind) && !r.data.image)
     errors.push("Thiếu ảnh chính");
   if (r.kind === "product" && !r.data.category_id)

@@ -35,7 +35,8 @@ export default function DataTools({
     [items, setItems] = useState<any[]>([]),
     [errors, setErrors] = useState<string[]>([]),
     [skip, setSkip] = useState(false),
-    [backup, setBackup] = useState<{ zip: JSZip; manifest: any } | null>(null);
+    [backup, setBackup] = useState<{ zip: JSZip; manifest: any } | null>(null),
+    [fileName, setFileName] = useState("");
   async function run(task: () => Promise<void>) {
     setBusy(true);
     setMessage("");
@@ -373,11 +374,21 @@ export default function DataTools({
       </div>
       <label>
         Chọn file CSV / JSON / ZIP
+        <span className="cms-file-button">Chọn file từ máy</span>
+        <span className="cms-help">
+          {fileName ? `Đã chọn: ${fileName}` : "Chưa chọn file nào."}
+        </span>
         <input
+          className="cms-file-input"
           type="file"
           accept=".csv,.json,.zip"
           disabled={busy}
-          onChange={(e) => read(e.target.files?.[0])}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            setFileName(file?.name || "");
+            read(file);
+            e.target.value = "";
+          }}
         />
       </label>
       <label>

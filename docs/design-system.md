@@ -27,6 +27,10 @@ chu kỳ 6 giây, mặc định tự chuyển; theo yêu cầu mới bỏ nút t
 chỉ giữ chấm chọn, vuốt và phím mũi tên. Tạm dừng khi focus/hover, tiếp tục khi rời;
 mặc định không tự chạy nếu giảm chuyển động.
 Không còn thẻ nổi “R134a · Floron” hoặc tọa độ trang trí của hero cũ.
+12/12/2026 — admin (người dùng từ 40 tuổi): chọn phương án B “Bắt đầu từ đây”. Chữ chính 18px,
+chữ phụ tối thiểu 16px, mục menu cao 48px có icon kèm chữ, nút từ 48px (trong form 52px);
+Cài đặt thu gọn ghim đáy menu; một thẻ hành động tô xanh, không dùng đỏ cho hành động chính.
+Đã nghiệm thu bằng ảnh chụp ngày 12/12/2026.
 
 - Làm lại UI đẹp hơn, giữ nội dung thật và nhận diện Tôn Phúc.
 - Website giới thiệu sản phẩm ngành lạnh và nhận liên hệ tư vấn; không có giỏ hàng/thanh toán.

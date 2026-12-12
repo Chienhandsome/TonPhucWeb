@@ -67,7 +67,7 @@ export default function RecordEditor({
     setBusy(true);
     setMessage("");
     try {
-      if (duplicate) throw new Error("Slug đã tồn tại");
+      if (duplicate) throw new Error("Đường dẫn trên web đã tồn tại");
       const payload = {
         ...form,
         slug: form.slug || slugify(form.title),
@@ -111,6 +111,7 @@ export default function RecordEditor({
     return (
       <div className="cms-field" key={field.key}>
         <label htmlFor={`field-${field.key}`}>{field.label}</label>
+        {field.help && <small className="cms-help">{field.help}</small>}
         {field.type === "groups" && (
           <div>
             {(v || []).map((group: any, i: number) => (
@@ -378,6 +379,16 @@ export default function RecordEditor({
       </div>
     );
   }
+  const displayFields = module.fields.filter((field) =>
+      ["sort_order", "featured"].includes(field.key),
+    ),
+    contentFields = module.fields.filter(
+      (field) => !displayFields.includes(field),
+    ),
+    seoStep = displayFields.length ? 4 : 3;
+  const cancel = () => {
+    if (confirm("Rời form? Thay đổi chưa lưu sẽ mất.")) onDone();
+  };
   return (
     <form
       className="cms-editor"
@@ -390,143 +401,184 @@ export default function RecordEditor({
         <h2>
           {record.id ? "Sửa" : "Thêm"} {module.label.toLowerCase()}
         </h2>
-        <button
-          type="button"
-          onClick={() => {
-            if (confirm("Rời form? Thay đổi chưa lưu sẽ mất.")) onDone();
-          }}
-        >
+        <button type="button" onClick={cancel}>
           Hủy / trở lại
         </button>
       </div>
-      <label>
-        Tiêu đề / tên <span>(bắt buộc)</span>
-        <input
-          autoFocus
-          value={form.title}
-          onChange={(e) => {
-            setForm({
-              ...form,
-              title: e.target.value,
-              ...(!slugTouched && !module.fixedSlug
-                ? { slug: slugify(e.target.value) }
-                : {}),
-            });
-          }}
-          required
-        />
-      </label>
-      <label>
-        Slug{" "}
-        {module.kind === "system_image" ? (
-          <select
-            value={form.slug}
-            onChange={(e) => setForm({ ...form, slug: e.target.value })}
-          >
-            <option value="">Chọn vị trí</option>
-            {systemSlots.map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        ) : module.kind === "seo" ? (
-          <select
-            value={form.slug}
-            onChange={(e) => setForm({ ...form, slug: e.target.value })}
-          >
-            <option value="">Chọn trang / chuyên mục</option>
-            {[
-              ["trang-chu", "Trang chủ"],
-              ["san-pham", "Sản phẩm"],
-              ["tin-tuc", "Tin tức"],
-              ["kho-lanh", "Kho lạnh (có thể ẩn)"],
-              ["cum-may-dan-ngung", "Cụm máy dàn ngưng (có thể ẩn)"],
-              ["dan-lanh-cong-nghiep", "Dàn lạnh công nghiệp (có thể ẩn)"],
-            ].map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        ) : module.kind === "page" ? (
-          <select
-            value={form.slug}
-            onChange={(e) => setForm({ ...form, slug: e.target.value })}
-          >
-            <option value="">Chọn trang</option>
-            {["gioi-thieu", "lien-he", "footer"].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        ) : (
+      <section className="cms-step">
+        <h3 className="cms-step-head">
+          <span className="cms-step-number">1</span> Tên và đường dẫn
+        </h3>
+        <label>
+          Tiêu đề / tên <span>(bắt buộc)</span>
           <input
-            readOnly={!!module.fixedSlug}
-            value={form.slug}
+            autoFocus
+            value={form.title}
             onChange={(e) => {
-              setSlugTouched(true);
-              setForm({ ...form, slug: e.target.value });
+              setForm({
+                ...form,
+                title: e.target.value,
+                ...(!slugTouched && !module.fixedSlug
+                  ? { slug: slugify(e.target.value) }
+                  : {}),
+              });
             }}
+            required
           />
+        </label>
+        <label>
+          {module.kind === "system_image"
+            ? "Vị trí ảnh"
+            : module.kind === "seo"
+              ? "Trang / chuyên mục áp dụng"
+              : module.kind === "page"
+                ? "Trang"
+                : "Đường dẫn trên web"}
+          {module.kind === "system_image" ? (
+            <select
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+            >
+              <option value="">Chọn vị trí</option>
+              {systemSlots.map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          ) : module.kind === "seo" ? (
+            <select
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+            >
+              <option value="">Chọn trang / chuyên mục</option>
+              {[
+                ["trang-chu", "Trang chủ"],
+                ["san-pham", "Sản phẩm"],
+                ["tin-tuc", "Tin tức"],
+                ["kho-lanh", "Kho lạnh (có thể ẩn)"],
+                ["cum-may-dan-ngung", "Cụm máy dàn ngưng (có thể ẩn)"],
+                ["dan-lanh-cong-nghiep", "Dàn lạnh công nghiệp (có thể ẩn)"],
+              ].map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          ) : module.kind === "page" ? (
+            <select
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+            >
+              <option value="">Chọn trang</option>
+              {["gioi-thieu", "lien-he", "footer"].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              readOnly={!!module.fixedSlug}
+              value={form.slug}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setForm({ ...form, slug: e.target.value });
+              }}
+            />
+          )}
+          <small className="cms-help">
+            {["system_image", "seo", "page"].includes(module.kind)
+              ? "Chọn đúng mục để nội dung hiện đúng chỗ trên web."
+              : module.fixedSlug
+                ? "Đường dẫn cố định của mục này, không sửa được."
+                : "Tự tạo từ tên ở trên, thường không cần sửa. Đây là phần cuối của địa chỉ trang, ví dụ: tonphuc.com/gas-r32."}
+          </small>
+        </label>
+        {duplicate && (
+          <p role="alert" className="cms-error">
+            Đường dẫn trên web đã tồn tại, hãy đổi tên hoặc sửa đường dẫn.
+          </p>
         )}
-      </label>
-      {duplicate && (
-        <p role="alert" className="cms-error">
-          Slug đã tồn tại.
-        </p>
-      )}
+      </section>
       <p className="cms-note">
         Nháp chỉ cần tiêu đề. Các trường thiếu được cảnh báo; không tự điền
         thông số hoặc giá.
       </p>
-      {module.fields.map(renderField)}
+      <section className="cms-step">
+        <h3 className="cms-step-head">
+          <span className="cms-step-number">2</span> Nội dung
+        </h3>
+        {contentFields.map(renderField)}
+      </section>
+      {displayFields.length > 0 && (
+        <section className="cms-step">
+          <h3 className="cms-step-head">
+            <span className="cms-step-number">3</span> Hiển thị
+          </h3>
+          {displayFields.map(renderField)}
+        </section>
+      )}
       {module.seo && (
-        <fieldset>
-          <legend>SEO</legend>
-          {seoFields
-            .filter(
-              (field) => module.kind !== "tag" || field.key !== "schema_json",
-            )
-            .map(renderField)}
-          <button
-            type="button"
-            onClick={() => {
-              if (
-                form.data.schema_json &&
-                !confirm("Thay schema hiện có bằng mã tự tạo?")
+        <details className="cms-advanced">
+          <summary>
+            <span className="cms-step-number">{seoStep}</span> SEO nâng cao
+            (không bắt buộc)
+          </summary>
+          <div className="cms-advanced-body">
+            <p className="cms-help">
+              Phần này giúp Google hiểu trang tốt hơn. Không điền vẫn xuất bản
+              được bình thường.
+            </p>
+            {seoFields
+              .filter(
+                (field) =>
+                  module.kind !== "tag" || field.key !== "schema_json",
               )
-                return;
-              const type =
-                form.kind === "product"
-                  ? "Product"
-                  : form.kind === "article"
-                    ? "Article"
-                    : "WebPage";
-              change(
-                "schema_json",
-                JSON.stringify(
-                  {
-                    "@context": "https://schema.org",
-                    "@type": type,
-                    name: form.title,
-                    description: form.data.excerpt || "",
-                    ...(form.data.image ? { image: form.data.image } : {}),
-                    ...(form.data.brand
-                      ? { brand: { "@type": "Brand", name: form.data.brand } }
-                      : {}),
-                    ...(form.data.origin
-                      ? { countryOfOrigin: form.data.origin }
-                      : {}),
-                  },
-                  null,
-                  2,
-                ),
-              );
-            }}
-          >
-            Tạo schema từ dữ liệu hiện có
-          </button>
-        </fieldset>
+              .map(renderField)}
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  form.data.schema_json &&
+                  !confirm("Thay schema hiện có bằng mã tự tạo?")
+                )
+                  return;
+                const type =
+                  form.kind === "product"
+                    ? "Product"
+                    : form.kind === "article"
+                      ? "Article"
+                      : "WebPage";
+                change(
+                  "schema_json",
+                  JSON.stringify(
+                    {
+                      "@context": "https://schema.org",
+                      "@type": type,
+                      name: form.title,
+                      description: form.data.excerpt || "",
+                      ...(form.data.image ? { image: form.data.image } : {}),
+                      ...(form.data.brand
+                        ? {
+                            brand: {
+                              "@type": "Brand",
+                              name: form.data.brand,
+                            },
+                          }
+                        : {}),
+                      ...(form.data.origin
+                        ? { countryOfOrigin: form.data.origin }
+                        : {}),
+                    },
+                    null,
+                    2,
+                  ),
+                );
+              }}
+            >
+              Tạo schema từ dữ liệu hiện có
+            </button>
+          </div>
+        </details>
       )}
       {warnings.length > 0 && (
         <div className="cms-note">
@@ -588,6 +640,9 @@ export default function RecordEditor({
               Lưu và ẩn
             </button>
           )}
+          <button type="button" disabled={busy} onClick={cancel}>
+            Hủy / trở lại
+          </button>
         </div>
         {errors.length > 0 && <p>Chưa xuất bản được: {errors.join("; ")}.</p>}
         <p>

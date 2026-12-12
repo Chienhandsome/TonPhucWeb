@@ -1,6 +1,6 @@
 # Trạng thái và bàn giao
 
-Cập nhật: 01/11/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
+Cập nhật: 11/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
 ## Đã hoàn thành
 
@@ -12,6 +12,24 @@ SQL giao dịch/quyền/restore đã kiểm tra và rollback fixture. Browser/se
 Không đánh dấu nghiệm thu trọn vẹn. Lịch xóa tự động 30 ngày bị automatic approval review từ chối, chưa bật.
 Chi tiết [bàn giao admin](admin-implementation.md), [SQL pending](operations/cms-retention-pending.sql).
 Chưa commit/push/deploy/DNS; server local mới ở cổng 3000.
+
+11/12/2026: thiết kế lại giao diện admin cho người dùng 40–50 tuổi: chữ chính 17px,
+ô nhập/nút cao 52px, form Thêm/Sửa chia bước đánh số, “Slug” đổi thành “Đường dẫn trên web”
+kèm giải thích, “Thứ tự hiển thị” kèm hướng dẫn, SEO thu gọn trong mục nâng cao không bắt buộc,
+thanh Lưu dính đáy form, sidebar 19 mục gom 3 nhóm (Xem nhanh / Nội dung / Cài đặt),
+Tổng quan có trạng thái trống, nút chọn file tiếng Việt, menu mobile đóng bằng Escape.
+Chỉ đổi giao diện và nhãn; không đổi dữ liệu, logic lưu/xóa/xuất bản, quyền hay trang public.
+Đã kiểm tra bằng tài khoản admin thật và nghiệm thu (xem mục 12/12/2026 bên dưới).
+
+12/12/2026: chủ dự án chọn phương án B cho admin. Menu: Xem nhanh/Nội dung luôn mở, Cài đặt
+thu gọn ghim đáy; Tổng quan có 3 thẻ hành động, ô số liệu gọn, 2 ô cần chú ý; chữ chính 18px,
+chữ phụ từ 16px. Thêm trường Tags cho form bài viết (B1). Đạt: TypeScript, 8 test CMS, build;
+bố cục mẫu (CSS thật, dữ liệu giả lập trong trình duyệt) ở 1366×650 và 360×740 không tràn ngang.
+Đã kiểm với tài khoản admin thật (12/12): 1366×650 và 360px không tràn ngang, Escape đóng menu,
+form danh mục; tag bài viết lưu/giữ/bỏ đúng, bản xem trước mở được (bài và tag thử đã vào thùng rác).
+Chưa kiểm: 1440×900, trang public của bài có tag (không xuất bản bài thử); chủ dự án đã nghiệm thu giao diện bằng ảnh.
+Lỗi có từ trước: mở form bằng `?new=1` rồi lưu thì form trống hiện lại (chưa sửa).
+Giới hạn B1: database chỉ kiểm tra/gỡ tag cho sản phẩm; trang `/tag/` chỉ liệt kê sản phẩm.
 
 - Bản UI mới: header/footer responsive, trang chủ, catalog và danh mục con,
   chi tiết sản phẩm, tin tức/bài, giới thiệu, liên hệ, trang 404/lỗi tải.

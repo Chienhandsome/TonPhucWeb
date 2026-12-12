@@ -145,6 +145,14 @@ export default function MediaLibrary({
   useEffect(() => {
     load();
   }, []);
+  useEffect(() => {
+    if (!onClose) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   async function upload(files: FileList | null) {
     if (!files) return;
     setBusy(true);
@@ -212,14 +220,23 @@ export default function MediaLibrary({
       </div>
       <div className="cms-toolbar">
         <label className="cms-upload" onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();if(!busy)upload(event.dataTransfer.files);}}>
-          {busy ? "Đang xử lý…" : "Upload ảnh (chọn nhiều)"}
+          <span className="cms-file-button">
+            {busy ? "Đang xử lý…" : "Chọn ảnh từ máy"}
+          </span>
+          <span className="cms-help">
+            Chọn được nhiều ảnh cùng lúc, hoặc kéo thả ảnh vào khung này.
+          </span>
           <input
+            className="cms-file-input"
             aria-label="Upload ảnh"
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,image/vnd.microsoft.icon"
             multiple
             disabled={busy}
-            onChange={(e) => upload(e.target.files)}
+            onChange={(e) => {
+              upload(e.target.files);
+              e.target.value = "";
+            }}
           />
         </label>
         <label>
