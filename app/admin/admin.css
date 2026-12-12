@@ -749,3 +749,35 @@ label:focus-within > .cms-file-button {
     position: static;
   }
 }
+.cms-ai-actions {
+  margin: 0;
+}
+.cms-ai-preview {
+  background: white;
+  border: 1px solid #b8c6d4;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.cms-ai-preview h3,
+.cms-ai-preview h4 {
+  font-weight: 700;
+  line-height: 1.4;
+}
+.cms-ai-preview h3 {
+  font-size: 23px;
+  margin: 4px 0 12px;
+}
+.cms-ai-preview h4 {
+  font-size: 20px;
+  margin: 18px 0 8px;
+}
+.cms-ai-table {
+  overflow-wrap: normal;
+  overflow-x: auto;
+  white-space: normal;
+}
+.cms-ai-table td {
+  border: 1px solid #8a9daf;
+  padding: 8px 12px;
+}

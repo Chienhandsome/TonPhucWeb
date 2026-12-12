@@ -12,6 +12,7 @@ import {
   slugify,
   systemSlots,
 } from "@/lib/cms/config";
+import AiDraftPanel from "./AiDraftPanel";
 import BlockEditor from "./BlockEditor";
 import MediaLibrary from "./MediaLibrary";
 export default function RecordEditor({
@@ -507,6 +508,13 @@ export default function RecordEditor({
         <h3 className="cms-step-head">
           <span className="cms-step-number">2</span> Nội dung
         </h3>
+        {module.kind === "article" && (
+          <AiDraftPanel
+            form={form}
+            setForm={setForm}
+            autoSlug={!slugTouched && !module.fixedSlug}
+          />
+        )}
         {contentFields.map(renderField)}
       </section>
       {displayFields.length > 0 && (
