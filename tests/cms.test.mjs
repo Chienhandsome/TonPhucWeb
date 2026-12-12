@@ -5,7 +5,7 @@ import ts from 'typescript';
 import vm from 'node:vm';
 import {serializeJsonLd} from '../lib/json-ld.mjs';
 import {createRequire} from 'node:module';
-function load(name){const exports={};const source=ts.transpileModule(readFileSync(new URL(`../lib/cms/${name}.ts`,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText;vm.runInNewContext(source,{exports,Set,Array,JSON,require:createRequire(import.meta.url)},{timeout:1000});return exports;}
+function load(name){const exports={};const source=ts.transpileModule(readFileSync(new URL(`../lib/cms/${name}.ts`,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText;vm.runInNewContext(source,{exports,Set,Array,JSON,URL,require:createRequire(import.meta.url)},{timeout:1000});return exports;}
 const config=load('config'),validation=load('validation');
 test('CSV round-trip preserves Vietnamese, quotes, newlines, data and formula-like titles safely',()=>{const transfer=load('transfer');const source=[{title:'=Điện lạnh "QA"\nxuất dữ liệu',slug:'qa',kind:'product',status:'draft',version:4,data:{excerpt:'Dòng 1\nDòng 2',price:null,blocks:[{type:'paragraph',text:'Đủ dấu: Ấn Độ'}]}}];const csv=transfer.csvRecords(source);assert.ok(csv.includes("'=Điện"));assert.equal(JSON.stringify(transfer.parseCsvRecords(csv)),JSON.stringify(source));});
 test('product publishing needs primary category/image but not second level, stock or price',()=>{
@@ -21,6 +21,24 @@ test('custom schemas override matching generated graph types only',()=>{
 test('stored schema cannot terminate the script element',()=>{const text=serializeJsonLd(validation.preferredSchema('{"@type":"Product","name":"</script><script>alert(1)</script>"}',[]));assert.equal(text.includes('</script>'),false);assert.ok(text.includes('\\u003c'));});
 test('public links reject script URLs, protocol-relative URLs and nonstrings',()=>{for(const url of ['javascript:alert(1)','data:text/html,<script>', '//evil.test',{},null])assert.equal(validation.safeUrl(url),'');for(const url of ['/san-pham','https://example.com','tel:0903863797'])assert.equal(validation.safeUrl(url),url);});
 test('admin definitions cover all required modules and preserve Vietnamese-first SEO fields',()=>{for(const kind of ['product','product_category','article','article_category','tag','company','page','slider','slider_settings','system_image','social','seo','redirect'])assert.ok(config.modules.some(m=>m.kind===kind));for(const field of ['seo_title','seo_keywords','seo_description','schema_json'])assert.ok(config.seoFields.some(f=>f.key===field));});
+test('schema JSON must be blank, an object or an array',()=>{
+ for(const value of [undefined,null,'','  \n','{}','[]',' {"@type":"Organization"} ','[{"@type":"Organization"}]'])assert.equal(validation.schemaJsonError(value),'');
+ for(const value of ['{','abc',"{'a':1}",'{"a":1,}'])assert.match(validation.schemaJsonError(value),/cú pháp/);
+ for(const value of ['1','"text"','true','null',{},5])assert.match(validation.schemaJsonError(value),/đối tượng/);
+});
+test('map embed link accepts only the Google Maps embed address',()=>{
+ for(const value of [undefined,null,'','   ','https://www.google.com/maps/embed?pb=!1m18!2sVi','https://www.google.com/maps/embed/v1/place?q=a',' https://www.google.com/maps/embed?pb=1 '])assert.equal(validation.mapEmbedUrlError(value),'',String(value));
+ for(const value of ['http://www.google.com/maps/embed?pb=1','https://google.com/maps/embed','https://www.google.com.evil.test/maps/embed','https://www.google.com/maps/embedded','https://www.google.com/maps/embed/../place','https://www.google.com/maps/place/a','https://maps.app.goo.gl/abc','javascript:alert(1)','abc',{}])assert.match(validation.mapEmbedUrlError(value),/bắt đầu bằng/,String(value));
+ assert.match(validation.mapEmbedUrlError('<iframe src="https://www.google.com/maps/embed?pb=1" width="600"></iframe>'),/trong src/);
+});
+test('company fields and real image sizes are defined without renaming old keys',()=>{
+ const company=config.modules.find(m=>m.kind==='company'),keys=company.fields.map(f=>f.key);
+ for(const key of ['name','tax_code','address','phone','phoneDisplay','zalo_number','landline','email','website','opening_hours','favicon','name_en','address_en','mobile','map_embed_url','schema_json'])assert.ok(keys.includes(key),key);
+ assert.equal(new Set(keys).size,keys.length);assert.ok(!company.seo);
+ const slot=Object.fromEntries(config.systemSlots);
+ assert.equal(slot.seal,'Con dấu — PNG 215×215');assert.equal(slot['banner-background'],'Nền banner — 1366×158');
+ assert.equal(config.modules.find(m=>m.kind==='slider').fields.find(f=>f.key==='image').label,'Ảnh slider — gợi ý 1366×453');
+});
 const listing=load('list');
 const row=(id,sort_order,updated_at,extra={})=>({id,title:id,updated_at,data:{sort_order,...extra}});
 const ids=rows=>rows.map(r=>r.id).join();

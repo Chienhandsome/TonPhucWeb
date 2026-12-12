@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cmsBrowser } from "@/lib/cms/browser";
 import {
   CmsRecord,
@@ -12,6 +12,7 @@ import {
   slugify,
   systemSlots,
 } from "@/lib/cms/config";
+import { mapEmbedUrlError, schemaJsonError } from "@/lib/cms/validation";
 import AiDraftPanel from "./AiDraftPanel";
 import BlockEditor from "./BlockEditor";
 import MediaLibrary from "./MediaLibrary";
@@ -45,6 +46,7 @@ export default function RecordEditor({
     [history, setHistory] = useState<any[]>([]),
     [slugTouched, setSlugTouched] = useState(!!record.id);
   const [extraTags, setExtraTags] = useState<CmsRecord[]>([]);
+  const messageRef = useRef<HTMLParagraphElement>(null);
   const change = (key: string, value: any) =>
     setForm((old: any) => ({ ...old, data: { ...old.data, [key]: value } }));
   const errors = publicationErrors(form),
@@ -81,12 +83,23 @@ export default function RecordEditor({
         !payload.data.published_at
       )
         payload.data.published_at = new Date().toISOString();
-      if (payload.data.schema_json) JSON.parse(payload.data.schema_json);
+      const invalid =
+        schemaJsonError(payload.data.schema_json) ||
+        mapEmbedUrlError(payload.data.map_embed_url);
+      if (invalid) throw new Error(invalid);
+      // Bỏ khoảng trắng thừa: database và trang công khai coi chuỗi này là có giá trị.
+      for (const key of ["schema_json", "map_embed_url"])
+        if (typeof payload.data[key] === "string")
+          payload.data[key] = payload.data[key].trim();
       const { error } = await cmsBrowser().rpc("cms_save", { payload });
       if (error) throw error;
       onDone();
     } catch (e) {
       setMessage(e.message);
+      // Thanh lưu dính đáy nên người dùng có thể đang ở xa dòng thông báo.
+      requestAnimationFrame(() =>
+        messageRef.current?.scrollIntoView({ block: "center" }),
+      );
     } finally {
       setBusy(false);
     }
@@ -598,7 +611,7 @@ export default function RecordEditor({
           </ul>
         </div>
       )}
-      <p role="alert" className="cms-error">
+      <p ref={messageRef} role="alert" className="cms-error">
         {message}
       </p>
       <div className="cms-save">

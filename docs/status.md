@@ -2,6 +2,14 @@
 
 Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## Thông tin công ty và nhãn kích thước ảnh (Vòng 2) — 12/12/2026
+
+Thêm tên/địa chỉ tiếng Anh, số di động, link nhúng bản đồ, schema JSON vào Thông tin công ty; sửa nhãn
+con dấu 215×215, nền banner 1366×158, slider 1366×453. JSON hoặc link sai bị chặn bằng thông báo tiếng Việt.
+TypeScript, 19 Node tests và build đạt; đã thử admin local. 5 trường mới mới chỉ lưu, chưa hiển thị public;
+nhập qua “Nhập dữ liệu” chưa kiểm tra link bản đồ. Bản ghi công ty thử (`QA-…`) đang Ẩn: phải thay các giá trị
+QA trước khi bật lại. Người dùng đã nghiệm thu 12/12/2026.
+
 ## Thao tác nhanh trong danh sách admin (Vòng 1) — 12/12/2026
 
 Danh sách có nút Nổi bật và ô Thứ tự trên dòng, chọn nhiều mục để Ẩn/Hiện/đưa vào thùng rác, sắp theo

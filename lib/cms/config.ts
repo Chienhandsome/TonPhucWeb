@@ -166,16 +166,23 @@ export const modules: Module[] = [
     noDraft: true,
     fields: [
       f("name", "Tên công ty đầy đủ"),
+      f("name_en", "Tên tiếng Anh"),
       f("tax_code", "Mã số thuế"),
       f("address", "Địa chỉ", "textarea"),
+      f("address_en", "Địa chỉ tiếng Anh", "textarea"),
       f("phone", "Hotline gọi điện (chỉ số)"),
       f("phoneDisplay", "Hotline hiển thị"),
+      f("mobile", "Số di động"),
       f("zalo_number", "Số Zalo"),
       f("landline", "Điện thoại bàn"),
       f("email", "Email"),
       f("website", "Website"),
       f("opening_hours", "Giờ mở cửa"),
+      f("map_embed_url", "Link nhúng bản đồ", "text", {
+        help: "Chỉ dán phần link trong src của mã nhúng Google Maps, không dán cả thẻ iframe.",
+      }),
       f("favicon", "Favicon (.ico)", "image"),
+      f("schema_json", "Schema JSON (tùy chọn)", "textarea"),
     ],
   },
   {
@@ -195,7 +202,7 @@ export const modules: Module[] = [
     label: "Slider trang chủ",
     noDraft: true,
     fields: [
-      f("image", "Ảnh slider — gợi ý 1366×576", "image"),
+      f("image", "Ảnh slider — gợi ý 1366×453", "image"),
       f("image_alt", "Mô tả ảnh"),
       f("description", "Chú thích", "textarea"),
       f("href", "Link đích"),
@@ -258,11 +265,11 @@ export const seoFields: Field[] = [
   f("schema_json", "Schema JSON (tùy chọn)", "textarea"),
 ];
 export const systemSlots = [
-  ["seal", "Con dấu — PNG 600×461"],
+  ["seal", "Con dấu — PNG 215×215"],
   ["logo", "Logo — 180×130"],
   ["footer-logo", "Logo footer"],
   ["mobile-banner", "Banner mobile — 750×138"],
-  ["banner-background", "Nền banner — 900×500"],
+  ["banner-background", "Nền banner — 1366×158"],
   ["footer-background", "Nền footer — 483×406"],
 ] as const;
 export function slugify(value: string) {
