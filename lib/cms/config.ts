@@ -120,6 +120,7 @@ export const modules: Module[] = [
       f("published_at", "Ngày đăng", "date"),
       ...blocks,
       ...image,
+      f("tag_ids", "Tags", "tags", { relation: "tag" }),
       ...order,
     ],
   },
