@@ -190,12 +190,26 @@ function AdminWorkspace({
       ?.querySelector(".active")
       ?.scrollIntoView({ block: "nearest" });
   }, [section, user, settingsOpen, menu]);
+  // Mỗi địa chỉ ?new / ?edit chỉ mở form một lần: danh sách tải lại sau khi lưu
+  // không được mở lại form khi địa chỉ chưa kịp đổi.
+  const openedFrom = useRef("");
   useEffect(() => {
-    if (params.get("edit") && records.length) {
-      const r = records.find((r) => r.id === params.get("edit"));
-      if (r) setEditing(r);
-    } else if (params.get("new")) setEditing({});
-  }, [params, records]);
+    if (!user) return;
+    const id = params.get("edit");
+    const isNew = params.get("new");
+    if (!id && !isNew) {
+      openedFrom.current = "";
+      return;
+    }
+    const key = `${section}?${params.toString()}`;
+    if (openedFrom.current === key) return;
+    if (id) {
+      const r = records.find((r) => r.id === id);
+      if (!r) return;
+      setEditing(r);
+    } else setEditing({});
+    openedFrom.current = key;
+  }, [params, records, section, user]);
   async function action(work: () => Promise<void>) {
     setBusy(true);
     setMessage("");

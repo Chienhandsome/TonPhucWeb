@@ -28,7 +28,7 @@ bố cục mẫu (CSS thật, dữ liệu giả lập trong trình duyệt) ở 
 Đã kiểm với tài khoản admin thật (12/12): 1366×650 và 360px không tràn ngang, Escape đóng menu,
 form danh mục; tag bài viết lưu/giữ/bỏ đúng, bản xem trước mở được (bài và tag thử đã vào thùng rác).
 Chưa kiểm: 1440×900, trang public của bài có tag (không xuất bản bài thử); chủ dự án đã nghiệm thu giao diện bằng ảnh.
-Lỗi có từ trước: mở form bằng `?new=1` rồi lưu thì form trống hiện lại (chưa sửa).
+Đã sửa lỗi có từ trước: mở form bằng `?new=1`/`?edit=` rồi lưu thì form hiện lại (đã thử lưu và hủy).
 Giới hạn B1: database chỉ kiểm tra/gỡ tag cho sản phẩm; trang `/tag/` chỉ liệt kê sản phẩm.
 
 - Bản UI mới: header/footer responsive, trang chủ, catalog và danh mục con,
