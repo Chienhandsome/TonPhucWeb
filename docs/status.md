@@ -4,6 +4,11 @@ Cập nhật: 11/12/2026. Trạng thái tại thời điểm bàn giao, không p
 
 ## Soạn nháp bài viết bằng AI — 12/12/2026
 
+Cập nhật luồng “một ô, AI hỏi lại”: người viết nhập một ô, AI hỏi tối đa 4 câu (để trống được, hoặc
+“Bỏ qua, viết luôn”), rồi viết; thiếu thông tin thì bỏ qua phần đó. TypeScript và build đạt; luồng mới
+đã gọi Gemini thật và thử trên admin local (giao diện thử bằng `gemini-3.5-flash-lite`), chưa commit.
+Gói miễn phí giới hạn `gemini-3.8-flash` 20 lần gọi/ngày, mỗi bài tốn tối đa 2 lần. Đoạn dưới mô tả bản đầu.
+
 Đã thêm nút “Soạn nháp bằng AI” ở form bài viết: nhập chủ đề và tư liệu, xem trước, rồi mới đưa vào form
 (thêm vào cuối, thay nội dung, hoàn tác). Cần đặt `GEMINI_API_KEY` ở server, tùy chọn `GEMINI_MODEL`;
 máy chủ phải chạy Node 22 trở lên. TypeScript và production build đạt.

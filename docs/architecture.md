@@ -6,8 +6,11 @@ Admin bài viết có `components/admin/AiDraftPanel.tsx` gọi `POST /api/admin
 (route duy nhất trong `app/api`). Middleware không chạy cho `/api`, nên route tự gọi `requireAdmin()`
 và kiểm tra `Origin`. `lib/ai/draft.ts` (chỉ server) gọi Gemini Interactions API qua `@google/genai`
 với `store:false`, rồi tự kiểm tra lại đầu ra (chỉ heading/paragraph/table, chữ thuần, giới hạn độ dài).
+Luồng một ô, hai bước trên cùng endpoint: `{step:"questions", content}` trả `{questions}` (0–4 câu);
+`{step:"write", content, answers?:[{question, answer}]}` trả `{title, excerpt, blocks}`.
+Thiếu thông tin thì bài bỏ qua phần đó, không để chỗ trống.
 Kết quả chỉ vào form khi admin bấm chọn; không tự lưu hay xuất bản, không tạo ảnh.
-Env server: `GEMINI_API_KEY`, `GEMINI_MODEL` (mặc định `gemini-3.8-flash`).
+Env server: `GEMINI_API_KEY`, `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`).
 SDK yêu cầu Node 22 trở lên. Các câu “không có Next.js API routes” bên dưới là trạng thái cũ.
 Route chưa giới hạn số lần soạn.
 
