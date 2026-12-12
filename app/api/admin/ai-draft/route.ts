@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { createDraft, DraftError } from "@/lib/ai/draft";
+import {
+  Answer,
+  createDraft,
+  createQuestions,
+  DraftError,
+} from "@/lib/ai/draft";
 import { requireAdmin } from "@/lib/cms/server";
 
 export const runtime = "nodejs";
@@ -19,6 +24,27 @@ function sameHost(request: Request) {
   }
 }
 
+/** Tối đa 4 cặp; cặp không có câu trả lời bị bỏ. Trả null nếu sai. */
+function readAnswers(value: unknown): Answer[] | null {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 4) return null;
+  const answers: Answer[] = [];
+  for (const item of value) {
+    const { question, answer } = item || {};
+    if (
+      typeof question !== "string" ||
+      !question.trim() ||
+      question.length > 200 ||
+      typeof answer !== "string" ||
+      answer.length > 500
+    )
+      return null;
+    if (answer.trim())
+      answers.push({ question: question.trim(), answer: answer.trim() });
+  }
+  return answers;
+}
+
 export async function POST(request: Request) {
   try {
     await requireAdmin();
@@ -31,14 +57,22 @@ export async function POST(request: Request) {
   if (!sameHost(request))
     return fail("Yêu cầu không đến từ trang quản trị.", 403);
   const body = await request.json().catch(() => null);
-  const topic = typeof body?.topic === "string" ? body.topic.trim() : "";
-  const notes = body?.notes ?? "";
-  if (!topic || topic.length > 300)
-    return fail("Hãy nhập chủ đề, tối đa 300 ký tự.", 400);
-  if (typeof notes !== "string" || notes.length > 10000)
-    return fail("Tư liệu tối đa 10.000 ký tự.", 400);
+  const step = body?.step;
+  if (step !== "questions" && step !== "write")
+    return fail("Yêu cầu không hợp lệ.", 400);
+  const content =
+    typeof body.content === "string" ? body.content.trim() : "";
+  if (!content || content.length > 10000)
+    return fail("Hãy nhập nội dung, tối đa 10.000 ký tự.", 400);
+  const answers = readAnswers(body.answers);
+  if (!answers)
+    return fail("Tối đa 4 câu trả lời, mỗi câu không quá 500 ký tự.", 400);
   try {
-    return NextResponse.json(await createDraft(topic, notes.trim()));
+    return NextResponse.json(
+      step === "questions"
+        ? { questions: await createQuestions(content) }
+        : await createDraft(content, answers),
+    );
   } catch (error) {
     if (error instanceof DraftError)
       return fail(error.message, error.status);

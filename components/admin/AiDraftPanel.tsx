@@ -20,13 +20,19 @@ export default function AiDraftPanel({
   autoSlug: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [topic, setTopic] = useState("");
-  const [notes, setNotes] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [content, setContent] = useState("");
+  const [asked, setAsked] = useState<{
+    content: string;
+    questions: string[];
+    answers: string[];
+  } | null>(null);
+  const [busy, setBusy] = useState<"" | "questions" | "write">("");
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [before, setBefore] = useState<any>(null);
+  // Sửa nội dung gốc thì câu hỏi cũ hết hiệu lực (sửa lại như cũ thì hiện lại).
+  const step2 = asked?.content === content ? asked : null;
   const hasContent = !!(
     form.data.excerpt?.trim() || (form.data.blocks || []).some(filled)
   );
@@ -38,27 +44,59 @@ export default function AiDraftPanel({
     return () => clearInterval(timer);
   }, [busy]);
 
-  async function generate() {
-    if (busy || !topic.trim()) return;
-    setBusy(true);
+  async function request(body: object) {
+    let response: Response;
+    try {
+      response = await fetch("/api/admin/ai-draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      throw new Error("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.");
+    }
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result)
+      throw new Error(
+        result?.error || "Máy chủ không phản hồi đúng. Hãy thử lại.",
+      );
+    return result;
+  }
+
+  async function write(answers: { question: string; answer: string }[]) {
+    setBusy("write");
+    setDraft(await request({ step: "write", content, answers }));
+  }
+
+  async function run(action: () => Promise<void>) {
+    if (busy || !content.trim()) return;
     setError("");
     setDraft(null);
     try {
-      const response = await fetch("/api/admin/ai-draft", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, notes }),
-      });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result?.blocks)
-        setError(result?.error || "Máy chủ không phản hồi đúng. Hãy thử lại.");
-      else setDraft(result);
-    } catch {
-      setError("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.");
+      await action();
+    } catch (e) {
+      setError(e.message);
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   }
+
+  const next = () =>
+    run(async () => {
+      setBusy("questions");
+      const { questions } = await request({ step: "questions", content });
+      setAsked({ content, questions, answers: questions.map(() => "") });
+      if (!questions.length) await write([]);
+    });
+
+  const writeWithAnswers = () =>
+    run(() =>
+      write(
+        step2.questions
+          .map((question, i) => ({ question, answer: step2.answers[i] }))
+          .filter((a) => a.answer.trim()),
+      ),
+    );
 
   function apply(mode: "fill" | "append" | "replace") {
     setBefore({
@@ -124,39 +162,59 @@ export default function AiDraftPanel({
             Đừng dán thông tin khách hàng hay giá nội bộ.
           </p>
           <label>
-            Chủ đề
-            <input
-              value={topic}
-              maxLength={300}
-              disabled={busy}
-              onChange={(e) => setTopic(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.preventDefault();
-              }}
-            />
-          </label>
-          <label>
-            Tư liệu
+            Bạn muốn viết về gì? Gõ hoặc dán những gì đang có.
             <textarea
               rows={7}
-              value={notes}
+              value={content}
               maxLength={10000}
-              disabled={busy}
-              onChange={(e) => setNotes(e.target.value)}
+              disabled={!!busy}
+              onChange={(e) => setContent(e.target.value)}
             />
           </label>
+          {step2?.questions.map((question, i) => (
+            <label key={i}>
+              {question}
+              <input
+                value={step2.answers[i]}
+                maxLength={500}
+                disabled={!!busy}
+                onChange={(e) =>
+                  setAsked({
+                    ...step2,
+                    answers: step2.answers.map((a, j) =>
+                      i === j ? e.target.value : a,
+                    ),
+                  })
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.preventDefault();
+                }}
+              />
+            </label>
+          ))}
+          {!!step2?.questions.length && (
+            <p className="cms-help">Câu nào không biết thì để trống.</p>
+          )}
           <div className="cms-actions cms-ai-actions">
             <button
               type="button"
               className="cms-primary"
-              disabled={busy || !topic.trim()}
-              onClick={generate}
+              disabled={!!busy || !content.trim()}
+              onClick={step2 ? writeWithAnswers : next}
             >
-              {busy ? "Đang soạn…" : "Soạn"}
+              {step2 ? "Viết bài" : "Tiếp tục"}
+            </button>
+            <button
+              type="button"
+              disabled={!!busy || !content.trim()}
+              onClick={() => run(() => write([]))}
+            >
+              Bỏ qua, viết luôn
             </button>
             {busy && (
               <span role="status">
-                AI đang viết, đã {seconds} giây (tối đa khoảng 1 phút).
+                {busy === "questions" ? "AI đang đọc" : "AI đang viết"}, đã{" "}
+                {seconds} giây (tối đa khoảng 1 phút).
               </span>
             )}
           </div>
@@ -193,7 +251,7 @@ export default function AiDraftPanel({
                 )}
               </div>
               <p className="cms-note">
-                Đọc lại số liệu, giá và các chỗ [cần bổ sung] trước khi xuất bản.
+                Đọc lại số liệu và giá trước khi xuất bản.
               </p>
               <div className="cms-actions cms-ai-actions">
                 {hasContent ? (
