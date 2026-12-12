@@ -2,6 +2,14 @@
 
 Cập nhật: 11/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## Soạn nháp bài viết bằng AI — 12/12/2026
+
+Đã thêm nút “Soạn nháp bằng AI” ở form bài viết: nhập chủ đề và tư liệu, xem trước, rồi mới đưa vào form
+(thêm vào cuối, thay nội dung, hoàn tác). Cần đặt `GEMINI_API_KEY` ở server, tùy chọn `GEMINI_MODEL`;
+máy chủ phải chạy Node 22 trở lên. TypeScript và production build đạt.
+Đã gọi Gemini thật và thử giao diện admin desktop/mobile 375px trên local; chưa được người dùng
+nghiệm thu, chưa commit/push/deploy. Lỗi có sẵn: chọn/đóng thư viện ảnh trong form làm form tự lưu (chưa sửa).
+
 ## Đã hoàn thành
 
 03/11/2026: đã triển khai bản admin CMS local và bảy migration cộng thêm trên TonPhucWeb,

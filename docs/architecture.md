@@ -1,5 +1,16 @@
 # Kiến trúc hiện tại và khoảng trống
 
+## Soạn nháp bằng AI — 12/12/2026
+
+Admin bài viết có `components/admin/AiDraftPanel.tsx` gọi `POST /api/admin/ai-draft`
+(route duy nhất trong `app/api`). Middleware không chạy cho `/api`, nên route tự gọi `requireAdmin()`
+và kiểm tra `Origin`. `lib/ai/draft.ts` (chỉ server) gọi Gemini Interactions API qua `@google/genai`
+với `store:false`, rồi tự kiểm tra lại đầu ra (chỉ heading/paragraph/table, chữ thuần, giới hạn độ dài).
+Kết quả chỉ vào form khi admin bấm chọn; không tự lưu hay xuất bản, không tạo ảnh.
+Env server: `GEMINI_API_KEY`, `GEMINI_MODEL` (mặc định `gemini-3.8-flash`).
+SDK yêu cầu Node 22 trở lên. Các câu “không có Next.js API routes” bên dưới là trạng thái cũ.
+Route chưa giới hạn số lần soạn.
+
 ## Cập nhật CMS — 03/11/2026
 
 Đã thêm `cms_records` (kind + cột trạng thái/slug/version + data JSONB), `cms_routes`,
