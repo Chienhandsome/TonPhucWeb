@@ -2,6 +2,14 @@
 
 Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## AI soạn nháp điền SEO và gợi ý phân loại (Vòng 4) — 14/12/2026
+
+Bản nháp AI trả thêm tiêu đề/mô tả/từ khóa SEO, một chuyên mục và tối đa 5 tags có sẵn (đã xuất bản), xem
+trước rồi mới đưa vào form, không tự lưu. TypeScript, 30 Node tests và build đạt. Đã gọi Gemini thật trên
+local: 3 bài mẫu dùng được (mô tả SEO 101–133 ký tự, không có số ngoài tư liệu), 1 lần gọi trước đó bị chặn
+vì AI trả chữ không dấu. Còn thấy: bài ít tư liệu viết lặp/độn câu; từ khóa đôi khi thiếu dấu. Trường hợp
+không có chuyên mục/tag chỉ kiểm bằng test. Người dùng đã nghiệm thu 14/12/2026.
+
 ## SEO trang chủ và trang Sao lưu (Vòng 3) — 14/12/2026
 
 Cài đặt SEO trang chủ có thêm Alt ảnh (ảnh chia sẻ), H1, H2, H3; H1–H3 hiện dưới banner khi có điền, trang

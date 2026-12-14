@@ -7,7 +7,11 @@ Admin bài viết có `components/admin/AiDraftPanel.tsx` gọi `POST /api/admin
 và kiểm tra `Origin`. `lib/ai/draft.ts` (chỉ server) gọi Gemini Interactions API qua `@google/genai`
 với `store:false`, rồi tự kiểm tra lại đầu ra (chỉ heading/paragraph/table, chữ thuần, giới hạn độ dài).
 Luồng một ô, hai bước trên cùng endpoint: `{step:"questions", content}` trả `{questions}` (0–4 câu);
-`{step:"write", content, answers?:[{question, answer}]}` trả `{title, excerpt, blocks}`.
+`{step:"write", content, answers?:[{question, answer}]}` trả
+`{title, excerpt, blocks, seo_title, seo_description, seo_keywords, category, tags}`.
+Ở bước viết, route đọc chuyên mục bài viết và tag đã xuất bản, chỉ gửi tên cho model và chỉ nhận lại
+tên khớp (không tạo mục mới). Quy tắc đưa vào form và hoàn tác nằm trong `lib/ai/draft-form.ts`:
+chỉ điền SEO/chuyên mục còn trống (riêng “Thay nội dung” thay SEO), tag chỉ cộng thêm.
 Thiếu thông tin thì bài bỏ qua phần đó, không để chỗ trống.
 Kết quả chỉ vào form khi admin bấm chọn; không tự lưu hay xuất bản, không tạo ảnh.
 Env server: `GEMINI_API_KEY`, `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`).

@@ -1,14 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Draft } from "@/lib/ai/draft";
-import { slugify } from "@/lib/cms/config";
-
-const filled = (block: any) =>
-  !!(
-    block.text?.trim() ||
-    block.src ||
-    block.rows?.some((row: string[]) => row.some((cell) => cell?.trim()))
-  );
+import {
+  applyDraft,
+  filled,
+  snapshotDraft,
+  undoDraft,
+} from "@/lib/ai/draft-form";
 
 export default function AiDraftPanel({
   form,
@@ -99,45 +97,13 @@ export default function AiDraftPanel({
     );
 
   function apply(mode: "fill" | "append" | "replace") {
-    setBefore({
-      title: form.title,
-      slug: form.slug,
-      excerpt: form.data.excerpt,
-      blocks: form.data.blocks,
-    });
-    setForm((old: any) => {
-      const replace = mode === "replace";
-      const current = old.data.blocks || [];
-      const title = replace || !old.title.trim() ? draft.title : old.title;
-      return {
-        ...old,
-        title,
-        ...(title !== old.title && autoSlug ? { slug: slugify(title) } : {}),
-        data: {
-          ...old.data,
-          excerpt:
-            replace || !old.data.excerpt?.trim()
-              ? draft.excerpt
-              : old.data.excerpt,
-          blocks: replace
-            ? [
-                ...draft.blocks,
-                ...current.filter((b: any) => b.type === "image" && b.src),
-              ]
-            : [...current.filter(filled), ...draft.blocks],
-        },
-      };
-    });
+    setBefore(snapshotDraft(form));
+    setForm((old: any) => applyDraft(old, draft, mode, autoSlug));
     setDraft(null);
   }
 
   function undo() {
-    setForm((old: any) => ({
-      ...old,
-      title: before.title,
-      slug: before.slug,
-      data: { ...old.data, excerpt: before.excerpt, blocks: before.blocks },
-    }));
+    setForm((old: any) => undoDraft(old, before));
     setBefore(null);
   }
 
@@ -249,6 +215,18 @@ export default function AiDraftPanel({
                     <p key={i}>{block.text}</p>
                   ),
                 )}
+                <h4>SEO và phân loại gợi ý</h4>
+                {[
+                  ["Tiêu đề SEO", draft.seo_title],
+                  ["Mô tả SEO", draft.seo_description],
+                  ["Keywords", draft.seo_keywords],
+                  ["Chuyên mục", draft.category?.name],
+                  ["Tags", draft.tags.map((t) => t.name).join(", ")],
+                ].map(([label, value]) => (
+                  <p key={label}>
+                    <strong>{label}:</strong> {value || "(không có gợi ý)"}
+                  </p>
+                ))}
               </div>
               <p className="cms-note">
                 Đọc lại số liệu và giá trước khi xuất bản.

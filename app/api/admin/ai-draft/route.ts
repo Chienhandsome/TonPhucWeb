@@ -5,6 +5,7 @@ import {
   createQuestions,
   DraftError,
 } from "@/lib/ai/draft";
+import type { Taxonomy } from "@/lib/ai/draft-form";
 import { requireAdmin } from "@/lib/cms/server";
 
 export const runtime = "nodejs";
@@ -45,9 +46,29 @@ function readAnswers(value: unknown): Answer[] | null {
   return answers;
 }
 
-export async function POST(request: Request) {
+/** Chỉ đọc. Lỗi thì không gợi ý chuyên mục/tag, vẫn soạn được bài. */
+async function readTaxonomy(
+  sb: Awaited<ReturnType<typeof requireAdmin>>["sb"],
+): Promise<Taxonomy> {
   try {
-    await requireAdmin();
+    const { data } = await sb
+      .from("cms_records")
+      .select("id,kind,title")
+      .in("kind", ["article_category", "tag"])
+      .eq("status", "published")
+      .is("deleted_at", null)
+      .order("title");
+    const of = (kind: string) => (data || []).filter((r) => r.kind === kind);
+    return { categories: of("article_category"), tags: of("tag") };
+  } catch {
+    return { categories: [], tags: [] };
+  }
+}
+
+export async function POST(request: Request) {
+  let admin: Awaited<ReturnType<typeof requireAdmin>>;
+  try {
+    admin = await requireAdmin();
   } catch {
     return fail(
       "Không có quyền quản trị. Hãy đăng nhập lại bằng tài khoản quản trị.",
@@ -71,7 +92,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       step === "questions"
         ? { questions: await createQuestions(content) }
-        : await createDraft(content, answers),
+        : await createDraft(content, answers, await readTaxonomy(admin.sb)),
     );
   } catch (error) {
     if (error instanceof DraftError)
