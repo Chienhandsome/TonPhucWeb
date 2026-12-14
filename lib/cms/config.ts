@@ -29,6 +29,7 @@ export type Field = {
   options?: [string, string][];
   relation?: string;
   help?: string;
+  homeOnly?: boolean; // chỉ hiện trong form SEO của trang chủ
 };
 export type Module = {
   kind: string;
@@ -242,6 +243,22 @@ export const modules: Module[] = [
     fields: [
       f("excerpt", "Mô tả ngắn", "textarea"),
       f("image", "Ảnh chia sẻ", "image"),
+      f("image_alt", "Alt ảnh", "text", {
+        homeOnly: true,
+        help: "Mô tả bức ảnh hiện ra khi chia sẻ đường link trang chủ lên Facebook hoặc Zalo.",
+      }),
+      f("h1", "Tiêu đề H1", "text", {
+        homeOnly: true,
+        help: "Tiêu đề lớn nhất, hiện ngay dưới banner trang chủ. Để trống thì không hiện.",
+      }),
+      f("h2", "Tiêu đề H2", "text", {
+        homeOnly: true,
+        help: "Tiêu đề vừa, hiện dưới banner, sau H1. Để trống thì không hiện.",
+      }),
+      f("h3", "Tiêu đề H3", "text", {
+        homeOnly: true,
+        help: "Tiêu đề nhỏ, hiện dưới banner, sau H2. Để trống thì không hiện.",
+      }),
       f("google_verification", "Mã xác minh Google (chỉ trang chủ)"),
       f("bing_verification", "Mã xác minh Bing (chỉ trang chủ)"),
       ...order,
@@ -272,6 +289,11 @@ export const systemSlots = [
   ["banner-background", "Nền banner — 1366×158"],
   ["footer-background", "Nền footer — 483×406"],
 ] as const;
+export function homeHeadings(data?: Record<string, any>) {
+  const text = (value: unknown) =>
+    typeof value === "string" ? value.trim() : "";
+  return { h1: text(data?.h1), h2: text(data?.h2), h3: text(data?.h3) };
+}
 export function slugify(value: string) {
   return value
     .normalize("NFD")

@@ -60,3 +60,10 @@ test('batch runs sequentially, skips unchanged items and continues after a failu
  assert.equal(result.failed[0].item,items[1]);assert.equal(result.failed[0].reason,'Nội dung đã thay đổi');
  const text=listing.batchReport('Đã ẩn',result);for(const part of ['Đã ẩn: 2 mục','“a”, “d”','Không đổi: 1 mục','“b”: Nội dung đã thay đổi'])assert.ok(text.includes(part),part);
 });
+test('homepage heading fields are SEO-only, homepage-only and blank values render nothing',()=>{
+ const fields=config.modules.find(m=>m.kind==='seo').fields;
+ assert.equal(fields.filter(f=>f.homeOnly).map(f=>f.key).join(),'image_alt,h1,h2,h3');
+ assert.ok(config.modules.filter(m=>m.kind!=='seo').every(m=>m.fields.every(f=>!f.homeOnly)));
+ assert.equal(JSON.stringify(config.homeHeadings({h1:'  Gas lạnh ',h2:'   ',h3:5})),'{"h1":"Gas lạnh","h2":"","h3":""}');
+ assert.equal(JSON.stringify(config.homeHeadings(undefined)),'{"h1":"","h2":"","h3":""}');
+});

@@ -634,6 +634,19 @@
   line-height: 1.55;
   color: #334155;
 }
+.cms-data-actions,
+.cms-data-actions > div {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.cms-data-actions {
+  gap: 20px;
+  margin: 20px 0;
+}
+.cms-data-actions .cms-actions {
+  margin: 0;
+}
 .cms-empty {
   background: white;
   border: 1px dashed #8a9daf;

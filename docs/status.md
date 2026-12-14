@@ -2,6 +2,16 @@
 
 Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## SEO trang chủ và trang Sao lưu (Vòng 3) — 14/12/2026
+
+Cài đặt SEO trang chủ có thêm Alt ảnh (ảnh chia sẻ), H1, H2, H3; H1–H3 hiện dưới banner khi có điền, trang
+luôn đúng một H1. Để trống tiêu đề/mô tả SEO trang chủ thì dùng mặc định. Trang đổi tên “Sao lưu và nhập dữ
+liệu”, viết lại chữ, chuyển ra menu luôn mở; không đổi logic nhập/xuất. TypeScript, 22 Node tests và build đạt;
+đã thử local 360px/1440px (bố cục có banner thử trên bản sao tạm). Chưa thử nhập/khôi phục thật.
+Bản ghi SEO thử `QA-Trang chủ` đang Ẩn, các ô H1–H3 và Alt đã xóa trống. Trên database hiện tại trang chủ
+không hiện banner vì slider `[TEST]` đang ẩn chiếm chỗ 5 banner mặc định. Lỗi có sẵn chưa sửa: ở form SEO,
+Trang tĩnh, Ảnh hệ thống, sửa tên sau khi chọn trang sẽ xóa lựa chọn. Người dùng đã nghiệm thu 14/12/2026.
+
 ## Thông tin công ty và nhãn kích thước ảnh (Vòng 2) — 12/12/2026
 
 Thêm tên/địa chỉ tiếng Anh, số di động, link nhúng bản đồ, schema JSON vào Thông tin công ty; sửa nhãn

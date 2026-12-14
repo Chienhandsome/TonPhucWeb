@@ -36,9 +36,9 @@ export function summarize(value: string, limit = 165): string {
   return start.slice(0, boundary > limit * .65 ? boundary : start.length).trimEnd() + '…';
 }
 
-type PageMetadata = {title: string; description: string; path: string; image?: string | null; type?: 'website' | 'article'; noindex?: boolean};
+type PageMetadata = {title: string; description: string; path: string; image?: string | null; imageAlt?: string; type?: 'website' | 'article'; noindex?: boolean};
 
-export function pageMetadata({title, description, path, image, type = 'website', noindex = false}: PageMetadata): Metadata {
+export function pageMetadata({title, description, path, image, imageAlt, type = 'website', noindex = false}: PageMetadata): Metadata {
   const canIndex = isIndexingAllowed() && !noindex;
   const canonical = absoluteUrl(path);
   const summary = summarize(description || title);
@@ -49,8 +49,8 @@ export function pageMetadata({title, description, path, image, type = 'website',
     description: summary,
     alternates: {canonical},
     robots: {index: canIndex, follow: true, googleBot: {index: canIndex, follow: true, 'max-image-preview': 'large', 'max-snippet': -1}},
-    openGraph: {type, locale: 'vi_VN', siteName: SITE_NAME, title: shareTitle, description: summary, url: canonical, images: [{url: shareImage, alt: title}]},
-    twitter: {card: 'summary_large_image', title: shareTitle, description: summary, images: [shareImage]},
+    openGraph: {type, locale: 'vi_VN', siteName: SITE_NAME, title: shareTitle, description: summary, url: canonical, images: [{url: shareImage, alt: imageAlt || title}]},
+    twitter: {card: 'summary_large_image', title: shareTitle, description: summary, images: imageAlt ? [{url: shareImage, alt: imageAlt}] : [shareImage]},
   };
 }
 

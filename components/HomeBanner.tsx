@@ -20,7 +20,7 @@ type BannerSlide = {
   buttonLabel?:string;
 };
 
-export default function HomeBanner({slides, heading,delay=6000,autoplayEnabled=true}: {slides: BannerSlide[]; heading: string;delay?:number;autoplayEnabled?:boolean}) {
+export default function HomeBanner({slides,delay=6000,autoplayEnabled=true}: {slides: BannerSlide[];delay?:number;autoplayEnabled?:boolean}) {
   const t = useTranslations('Banner');
   const [selected, setSelected] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -101,7 +101,6 @@ export default function HomeBanner({slides, heading,delay=6000,autoplayEnabled=t
         navigate(selected + (event.key === 'ArrowLeft' ? -1 : 1));
       }
     }}>
-    <h1 className="sr-only">{heading}</h1>
     <div className="container banner-shell">
       <div className="banner-viewport" ref={viewportRef} id="home-banner-slides" tabIndex={-1}>
         <div className="banner-track">

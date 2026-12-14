@@ -5,9 +5,10 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import {serializeJsonLd} from '../lib/json-ld.mjs';
 
-const source = ts.transpileModule(readFileSync(new URL('../lib/seo.ts',import.meta.url),'utf8'),{
+const transpile = path => ts.transpileModule(readFileSync(new URL(path,import.meta.url),'utf8'),{
   compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020},
 }).outputText;
+const source = transpile('../lib/seo.ts');
 function seo(env={}) {
   const exports={};
   vm.runInNewContext(source,{exports,URL,process:{env}},{timeout:1000});
@@ -59,4 +60,33 @@ test('image metadata rejects non-HTTP schemes and descriptions keep complete wor
   assert.equal(module.imageUrl('/source/example.png'),'https://tonphuc.com/source/example.png');
   assert.equal(module.summarize('<b>Gas</b>   R32'),'Gas R32');
   assert.ok(module.summarize('Gas lạnh Tôn Phúc. '.repeat(20)).length<=165);
+});
+
+function cmsMetadata(record) {
+  const exports={},lib=seo();
+  vm.runInNewContext(transpile('../lib/cms/metadata.ts'),{exports,require:name=>name==='@/lib/seo'?lib:{publicRecord:async()=>record}},{timeout:1000});
+  return {lib,run:exports.cmsMetadata};
+}
+
+test('homepage SEO record falls back to site defaults, never to its admin title',async()=>{
+  const {lib,run}=cmsMetadata({title:'SEO trang chủ',data:{seo_title:'  ',seo_description:''}});
+  const home=await run('seo','trang-chu','/');
+  assert.equal(home.title,lib.DEFAULT_TITLE);
+  assert.equal(home.openGraph.title,lib.DEFAULT_TITLE);
+  assert.equal(home.description,lib.DEFAULT_DESCRIPTION);
+  assert.equal(home.openGraph.images[0].alt,lib.DEFAULT_TITLE);
+  assert.equal(typeof home.twitter.images[0],'string');
+  const other=await cmsMetadata({title:'SEO tin tức',data:{}}).run('seo','tin-tuc','/tin-tuc');
+  assert.equal(other.title,'SEO tin tức');
+  assert.equal(other.description,'SEO tin tức');
+});
+
+test('share image alt applies to the homepage only',async()=>{
+  const {run}=cmsMetadata({title:'Bản ghi',data:{image_alt:' Cửa hàng Tôn Phúc '}});
+  const home=await run('seo','trang-chu','/');
+  assert.equal(home.openGraph.images[0].alt,'Cửa hàng Tôn Phúc');
+  assert.equal(home.twitter.images[0].alt,'Cửa hàng Tôn Phúc');
+  const product=await run('product','gas-r32','/gas-r32');
+  assert.equal(product.openGraph.images[0].alt,'Bản ghi');
+  assert.equal(typeof product.twitter.images[0],'string');
 });

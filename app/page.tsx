@@ -9,6 +9,7 @@ import banners from '@/data/home-banners.json';
 import {publicRecords} from '@/lib/cms/public';
 import {getSupabase} from '@/lib/supabase';
 import {cmsMetadata} from '@/lib/cms/metadata';
+import {homeHeadings} from '@/lib/cms/config';
 export async function generateMetadata(){return await cmsMetadata('seo','trang-chu','/')||{};}
 
 export const dynamic = 'force-dynamic';
@@ -18,13 +19,16 @@ export default async function HomePage() {
   const [t,articles] = await Promise.all([getTranslations('Home'),getArticles()]);
   const {products,categories}=await getCatalog();
   const cms=await publicRecords();
+  const {h1,h2,h3}=homeHeadings(cms.find(r=>r.kind==='seo'&&r.slug==='trang-chu')?.data);
   const config=cms.find(r=>r.kind==='slider_settings')?.data;
   const dbSlides=cms.filter(r=>r.kind==='slider').sort((a,b)=>(a.data.sort_order||0)-(b.data.sort_order||0)).map(r=>({id:r.id,image:r.data.image,width:1366,height:576,title:r.title,description:r.data.description||'',href:r.data.href||'/san-pham',buttonLabel:r.data.button_label||''}));
   const sb=getSupabase();const configured=sb?await sb.rpc('cms_module_configured',{module_kind:'slider'}):{data:false,error:null};if(configured.error)throw new Error(configured.error.message);
   const icons=[Snowflake,Component,Layers3,Wrench,Wind,Box,Droplets,Box];
   const featured=products.filter(product=>product.featured||product.source!=='cms'&&product.category==='gas-lanh').slice(0,6);
   return <>
-    <HomeBanner slides={configured.data?dbSlides:bannerSlides} delay={Math.max(2,Number(config?.delay)||6)*1000} autoplayEnabled={config?.autoplay!==false} heading={`${t('title')} ${t('titleAccent')}`}/>
+    {!h1&&<h1 className="sr-only">{`${t('title')} ${t('titleAccent')}`}</h1>}
+    <HomeBanner slides={configured.data?dbSlides:bannerSlides} delay={Math.max(2,Number(config?.delay)||6)*1000} autoplayEnabled={config?.autoplay!==false}/>
+    {(h1||h2||h3)&&<div className="container home-headings">{h1&&<h1>{h1}</h1>}{h2&&<h2>{h2}</h2>}{h3&&<h3>{h3}</h3>}</div>}
     <section className="section container"><div className="section-heading"><div><p className="eyebrow">{t('catalogEyebrow')}</p><h2>{t('catalogTitle')}</h2></div><Link href="/san-pham" className="text-link">{t('allProducts')}<ArrowUpRight size={17}/></Link></div>
       <div className="category-grid">{categories.map((category,index)=>{const Icon=icons[index%icons.length];return <Link href={`/${category.slug}`} key={category.slug} className="category-tile"><span className="category-icon"><Icon size={29} strokeWidth={1.4}/></span><span>{category.title}</span><ChevronRight size={16}/></Link>;})}</div>
     </section>

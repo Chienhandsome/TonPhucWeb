@@ -65,7 +65,9 @@ export default function DataTools({
               type: "text/csv;charset=utf-8",
             }),
       );
-      setMessage(`Đã xuất ${rows.length} bản ghi, gồm cả nháp/thùng rác.`);
+      setMessage(
+        `Đã tải về ${rows.length} mục, gồm cả bản nháp và mục trong thùng rác.`,
+      );
     });
   }
   async function fullBackup() {
@@ -113,7 +115,7 @@ export default function DataTools({
         total += Number(asset.bytes);
         if (total > 200 * 1024 * 1024)
           throw new Error(
-            "Ảnh tham chiếu vượt 200 MB. Cần tác vụ sao lưu streaming riêng; không tạo ZIP thiếu ảnh.",
+            "Ảnh đang dùng nặng hơn 200 MB nên chưa tạo được file sao lưu (web không tạo file thiếu ảnh). Hãy nhờ người hỗ trợ kỹ thuật sao lưu theo cách khác.",
           );
         setMessage(`Đang sao lưu ảnh ${i + 1}/${assets.length}…`);
         const { data: blob, error: de } = await sb.storage
@@ -155,7 +157,7 @@ export default function DataTools({
         await zip.generateAsync({ type: "blob", compression: "DEFLATE" }),
       );
       setMessage(
-        "Đã tạo ZIP dữ liệu và ảnh tham chiếu; giữ file ở nơi an toàn.",
+        "Đã tạo file sao lưu (.zip) gồm dữ liệu và ảnh đang dùng. Hãy giữ file ở nơi an toàn.",
       );
     });
   }
@@ -163,23 +165,23 @@ export default function DataTools({
     const issue: string[] = [];
     const seen = new Set<string>();
     rows.forEach((r, i) => {
-      const prefix = `Dòng ${i + 1}`;
+      const prefix = `Mục số ${i + 1}`;
       if (!r || typeof r !== "object" || Array.isArray(r)) {
-        issue.push(`${prefix}: bản ghi không hợp lệ`);
+        issue.push(`${prefix}: mục không hợp lệ`);
         return;
       }
       if (!modules.some((m) => m.kind === r.kind))
         issue.push(`${prefix}: loại nội dung không hợp lệ`);
       if (typeof r.title !== "string" || !r.title.trim())
         issue.push(`${prefix}: thiếu tiêu đề`);
-      if (!r.slug) issue.push(`${prefix}: thiếu slug`);
+      if (!r.slug) issue.push(`${prefix}: thiếu đường dẫn`);
       const key = r.kind + ":" + r.slug;
-      if (seen.has(key)) issue.push(`${prefix}: trùng slug trong file`);
+      if (seen.has(key)) issue.push(`${prefix}: trùng đường dẫn trong file`);
       seen.add(key);
       try {
         if (r.data?.schema_json) JSON.parse(r.data.schema_json);
       } catch {
-        issue.push(`${prefix}: Schema JSON sai`);
+        issue.push(`${prefix}: phần Schema JSON (mã cho Google) viết sai`);
       }
       if (r.status === "published" && typeof r.title === "string")
         publicationErrors({ ...r, data: r.data || {} }).forEach((e) =>
@@ -202,7 +204,7 @@ export default function DataTools({
         );
         const data = JSON.parse(await zip.file("data.json")!.async("string"));
         if (manifest.version !== 1 || data.version !== 1)
-          throw new Error("Phiên bản ZIP không hỗ trợ");
+          throw new Error("Web không đọc được phiên bản file sao lưu này");
         setBackup({ zip, manifest });
         rows = data.records;
       } else if (file.name.endsWith(".csv")) {
@@ -210,21 +212,23 @@ export default function DataTools({
       } else {
         const data = JSON.parse(await file.text());
         if (!Array.isArray(data) && data.version !== 1)
-          throw new Error("Phiên bản JSON không hỗ trợ");
+          throw new Error("Web không đọc được phiên bản file JSON này");
         rows = Array.isArray(data) ? data : data.records;
       }
       if (!Array.isArray(rows) || rows.length > 500)
         throw new Error(
-          "Mỗi lượt tối đa 500 bản ghi, không cắt ngầm file lớn.",
+          "Mỗi lần nhập tối đa 500 mục. Web không tự cắt bớt file lớn.",
         );
       setItems(rows);
       setErrors(validate(rows));
-      setMessage(`Đã đọc ${rows.length} bản ghi. Chưa ghi vào database.`);
+      setMessage(`Đã đọc ${rows.length} mục. Chưa lưu gì.`);
     });
   }
   async function importData() {
     await run(async () => {
-      if (!confirm("Nhập dữ liệu đã kiểm tra? Không tự xóa dữ liệu hiện có."))
+      if (
+        !confirm("Nhập dữ liệu vừa kiểm tra? Web không tự xóa dữ liệu đang có.")
+      )
         return;
       let rows = items.map((r, index) => ({
         ...r,
@@ -235,7 +239,7 @@ export default function DataTools({
       if (backup) {
         if (records.length)
           throw new Error(
-            "Khôi phục ZIP chỉ cho database CMS trống để tránh ghi đè. Dùng nhập JSON/CSV để nhập có chọn lọc.",
+            "Chỉ khôi phục được file sao lưu (.zip) khi trang quản trị đang trống, để tránh ghi đè. Muốn nhập chọn lọc, hãy dùng file JSON hoặc file Excel (.csv).",
           );
         archive = JSON.parse(
           await backup.zip.file("data.json")!.async("string"),
@@ -243,13 +247,16 @@ export default function DataTools({
         const mapping: Record<string, string> = {};
         for (const f of backup.manifest.files) {
           const bytes = await backup.zip.file(f.file)?.async("arraybuffer");
-          if (!bytes) throw new Error(`Thiếu ảnh: ${f.file}`);
+          if (!bytes) throw new Error(`File sao lưu thiếu ảnh: ${f.file}`);
           const sha = Array.from(
             new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
           )
             .map((b) => b.toString(16).padStart(2, "0"))
             .join("");
-          if (sha !== f.sha256) throw new Error(`Checksum ảnh sai: ${f.file}`);
+          if (sha !== f.sha256)
+            throw new Error(
+              `Ảnh trong file sao lưu bị hỏng hoặc đã bị đổi: ${f.file}`,
+            );
           mapping[f.url] = await uploadImage(
             new File([bytes], f.filename, { type: f.mime_type }),
           );
@@ -278,7 +285,7 @@ export default function DataTools({
           const { error } = await sb.rpc("cms_import", { items: [item] });
           if (error)
             report.push(
-              `Dòng ${item._line || i + 1} (${item.title}): ${error.message}`,
+              `Mục số ${item._line || i + 1} (${item.title}): ${error.message}`,
             );
           else done++;
         }
@@ -298,58 +305,55 @@ export default function DataTools({
       if (error) throw error;
       setErrors(report);
       setMessage(
-        `Đã nhập ${done}; lỗi/bỏ qua ${report.length}. ${backup ? "Ảnh đã được nối lại theo manifest." : ""}`,
+        `Đã nhập ${done} mục; bị lỗi và bỏ qua ${report.length} mục. ${backup ? "Ảnh đã được gắn lại vào đúng nội dung." : ""}`,
       );
       onDone();
     });
   }
   return (
     <section>
-      <h2>Xuất, nhập và sao lưu</h2>
+      <h2>Sao lưu và nhập dữ liệu</h2>
       <p>
-        Xuất CSV/JSON chứa URL ảnh. ZIP chứa cả ảnh được sử dụng. Chưa chuyển dữ
-        liệu từ web cũ.
+        File tải về dạng JSON hoặc Excel chỉ chứa đường link ảnh. File sao lưu
+        (.zip) chứa cả những ảnh đang dùng. Dữ liệu từ web cũ chưa được chuyển
+        sang đây.
       </p>
-      <div className="cms-actions">
-        <button disabled={busy} onClick={() => exportFile("json")}>
-          Xuất toàn bộ JSON
-        </button>
-        <button disabled={busy} onClick={() => exportFile("csv")}>
-          Xuất toàn bộ CSV
-        </button>
-        <button disabled={busy} onClick={fullBackup}>
-          Tải sao lưu đầy đủ ZIP
-        </button>
-        <button
-          onClick={() =>
-            download(
-              "tonphuc-template.json",
-              json({
-                format: "tonphuc-cms",
-                version: 1,
-                records: [
-                  {
-                    kind: "product",
-                    title: "",
-                    slug: "",
-                    status: "draft",
-                    data: {},
-                  },
-                ],
-              }),
-            )
-          }
-        >
-          Tải mẫu JSON
-        </button>
-        <button
-          onClick={() =>
-            download(
-              "tonphuc-template.csv",
-              new Blob(
-                [
-                  "\uFEFF" +
-                    csvRecords([
+      <div className="cms-data-actions">
+        <div>
+          <button className="cms-primary" disabled={busy} onClick={fullBackup}>
+            Sao lưu toàn bộ dữ liệu
+          </button>
+          <span className="cms-help">
+            Nên làm trước khi sửa nhiều. Tải về máy một file gồm nội dung và ảnh
+            đang dùng.
+          </span>
+        </div>
+        <div>
+          <button disabled={busy} onClick={() => exportFile("json")}>
+            Tải dữ liệu về (file JSON)
+          </button>
+          <span className="cms-help">
+            Dùng khi cần chuyển dữ liệu hoặc gửi người hỗ trợ kỹ thuật.
+          </span>
+        </div>
+        <div>
+          <button disabled={busy} onClick={() => exportFile("csv")}>
+            Tải dữ liệu về (mở bằng Excel)
+          </button>
+          <span className="cms-help">
+            Dùng khi muốn xem danh sách trong Excel.
+          </span>
+        </div>
+        <div>
+          <div className="cms-actions">
+            <button
+              onClick={() =>
+                download(
+                  "tonphuc-template.json",
+                  json({
+                    format: "tonphuc-cms",
+                    version: 1,
+                    records: [
                       {
                         kind: "product",
                         title: "",
@@ -357,23 +361,52 @@ export default function DataTools({
                         status: "draft",
                         data: {},
                       },
-                    ]),
-                ],
-                { type: "text/csv;charset=utf-8" },
-              ),
-            )
-          }
-        >
-          Tải mẫu CSV
-        </button>
+                    ],
+                  }),
+                )
+              }
+            >
+              Tải file mẫu (JSON)
+            </button>
+            <button
+              onClick={() =>
+                download(
+                  "tonphuc-template.csv",
+                  new Blob(
+                    [
+                      "\uFEFF" +
+                        csvRecords([
+                          {
+                            kind: "product",
+                            title: "",
+                            slug: "",
+                            status: "draft",
+                            data: {},
+                          },
+                        ]),
+                    ],
+                    { type: "text/csv;charset=utf-8" },
+                  ),
+                )
+              }
+            >
+              Tải file mẫu (Excel)
+            </button>
+          </div>
+          <span className="cms-help">Điền theo mẫu rồi nhập lên.</span>
+        </div>
       </div>
       <div className="cms-note">
-        Khôi phục ZIP v1 gồm bản ghi, lịch sử, nhật ký và ảnh. Chỉ thực hiện vào
-        CMS trống; không ghi đè bảng cũ đã có. Kiểm tra ZIP ở môi trường riêng
-        trước mỗi đợt thay đổi lớn.
+        Khôi phục từ file sao lưu (.zip, phiên bản 1) sẽ đưa lại các mục, lịch sử
+        sửa, nhật ký và ảnh. Chỉ khôi phục được khi trang quản trị đang trống;
+        không ghi đè dữ liệu cũ đã có. Trước mỗi đợt thay đổi lớn, nên kiểm tra
+        file sao lưu ở một bản chạy thử riêng.
       </div>
       <label>
-        Chọn file CSV / JSON / ZIP
+        Nhập dữ liệu từ file
+        <span className="cms-help">
+          Chọn file xong, web chỉ kiểm tra, chưa lưu gì.
+        </span>
         <span className="cms-file-button">Chọn file từ máy</span>
         <span className="cms-help">
           {fileName ? `Đã chọn: ${fileName}` : "Chưa chọn file nào."}
@@ -398,13 +431,14 @@ export default function DataTools({
           disabled={!!backup}
           onChange={(e) => setSkip(e.target.checked)}
         />{" "}
-        Bỏ qua dòng lỗi (không áp dụng ZIP)
+        Vẫn nhập các mục đúng, bỏ mục bị lỗi
+        <span className="cms-help">Không dùng cho file sao lưu .zip.</span>
       </label>
       <button
         disabled={busy || !items.length || (!skip && errors.length > 0)}
         onClick={importData}
       >
-        {busy ? "Đang xử lý…" : `Nhập ${items.length} bản ghi`}
+        {busy ? "Đang xử lý…" : `Nhập ${items.length} mục`}
       </button>
       <pre role="status" className="cms-report">
         {message}

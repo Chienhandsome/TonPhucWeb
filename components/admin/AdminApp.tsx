@@ -51,7 +51,7 @@ const DataTools = dynamic(() => import("./DataTools"), {
 const extras = [
   ["thu-vien", "Thư viện ảnh"],
   ["thung-rac", "Thùng rác"],
-  ["du-lieu", "Nhập / xuất / sao lưu"],
+  ["du-lieu", "Sao lưu và nhập dữ liệu"],
   ["nhat-ky", "Nhật ký"],
   ["tai-khoan", "Tài khoản"],
 ];
@@ -83,7 +83,7 @@ const noTrashKinds = [
   "company",
   "slider_settings",
 ];
-const settingExtras = ["du-lieu", "nhat-ky", "tai-khoan"];
+const settingExtras = ["nhat-ky", "tai-khoan"];
 const isSettingSection = (section: string) =>
   settingExtras.includes(section) ||
   modules.some((m) => m.route === section && settingKinds.includes(m.kind));
@@ -610,7 +610,9 @@ function AdminWorkspace({
               .filter((m) => contentKinds.includes(m.kind))
               .map(moduleLink)}
             {extras
-              .filter(([path]) => ["thu-vien", "thung-rac"].includes(path))
+              .filter(([path]) =>
+                ["thu-vien", "thung-rac", "du-lieu"].includes(path),
+              )
               .map(extraLink)}
           </div>
           <div className="cms-nav-settings">
@@ -831,7 +833,7 @@ function AdminWorkspace({
                   <Link href="/admin/cai-dat-slider">Cài đặt tự chuyển</Link>
                 )}
                 {module?.kind === "product" && (
-                  <Link href="/admin/du-lieu">Xuất CSV / JSON</Link>
+                  <Link href="/admin/du-lieu">Tải dữ liệu về</Link>
                 )}
               </div>
               {moveFrom && (

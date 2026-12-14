@@ -397,7 +397,9 @@ export default function RecordEditor({
       ["sort_order", "featured"].includes(field.key),
     ),
     contentFields = module.fields.filter(
-      (field) => !displayFields.includes(field),
+      (field) =>
+        !displayFields.includes(field) &&
+        (!field.homeOnly || form.slug === "trang-chu"),
     ),
     seoStep = displayFields.length ? 4 : 3;
   const cancel = () => {
