@@ -2,6 +2,15 @@
 
 Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## Nhập dữ liệu web cũ và nghiệm thu (Vòng 5) — 18/12/2026
+
+- Đã nhập 380 bản ghi từ web cũ vào database thật bằng `scripts/import-old-site.mjs` (xem `docs/admin-implementation.md`): 258 sản phẩm (179 xuất bản, 73 ẩn, 6 nháp), 38 bài (33 xuất bản, 5 ẩn), 27 danh mục, 9 tags, 13 slider (5 xuất bản), 2 liên kết xã hội, 33 chuyển hướng `/slug` → `/bai-viet/slug`, khoảng 530 ảnh.
+- Giá để trống, trạng thái "Liên hệ" cho cả 258 sản phẩm (29 "giá" giống số điện thoại bị bỏ). Slug trùng đã thêm hậu tố và để ẩn/nháp (12 nhóm, xem báo cáo dry-run). 5 ảnh trong nội dung lỗi nên bị bỏ khối ảnh.
+- Đã kiểm: số lượng khớp báo cáo; 264 đường dẫn trong sitemap web cũ: 224 mở được, 33 chuyển hướng 301 (đích đều 200), 7 không mở được (3 link hỏng sẵn ở web cũ, 1 sản phẩm nháp, danh mục thử `test-cap-1`, 2 trang danh mục trống `kho-lanh`, `cum-may-dan-ngung`). Khách: nháp, thùng rác và sản phẩm ẩn trả 404; thêm/sửa/thùng rác/khôi phục, tải ảnh, ảnh đang dùng không xóa được (nút bị khóa), không tràn ngang ở 360px.
+- Đã sửa (18/12): 2 bài ẩn từng mở được ở `/slug` qua bản snapshot; `lib/catalog.ts` nay bỏ bài snapshot khi `/bai-viet/slug` đã thuộc bản ghi CMS (cả hai nay 404, 3 bài đang hiện vẫn mở; đã chạy tsc, chưa build/deploy).
+- Chưa đạt/chưa kiểm: liên kết trong chữ (243) chưa bấm được; đăng nhập/đổi mật khẩu/đăng xuất, sao lưu ZIP, khôi phục ZIP (cần database trống) và `www.tonphuc.id.vn` (DNS trỏ về máy chủ khác, chưa gắn vào Vercel) chưa làm.
+- Còn dữ liệu thử `[TEST]`, `QA-` và `QA-V5 Sản phẩm thử nghiệm (đã sửa)` (nháp) trong database; dọn khi được đồng ý.
+
 ## AI soạn nháp điền SEO và gợi ý phân loại (Vòng 4) — 14/12/2026
 
 Bản nháp AI trả thêm tiêu đề/mô tả/từ khóa SEO, một chuyên mục và tối đa 5 tags có sẵn (đã xuất bản), xem

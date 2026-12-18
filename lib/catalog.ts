@@ -47,5 +47,5 @@ export const getArticles = cache(async (): Promise<Article[]> => {
   const articles: Article[] = posts.map(post => ({slug: post.slug, title: post.title, image: post.cover_image, excerpt: post.excerpt || '', blocks: [{type: 'paragraph', text: post.content || post.excerpt || ''}], href: `/bai-viet/${post.slug}`}));
   const known = new Set(articles.map(article => article.slug));
   const cmsArticles=cms.filter(r=>r.kind==='article').map(r=>({slug:r.slug,title:r.title,image:r.data.image||null,excerpt:r.data.excerpt||'',blocks:r.data.blocks||[],href:`/bai-viet/${r.slug}`}));
-  return [...cmsArticles,...articles.filter(a=>!claimed.has('/bai-viet/'+a.slug)), ...(content.articles as Article[]).filter(article => !known.has(article.slug)&&!claimed.has('/'+article.slug)&&!cmsArticles.some(a=>a.slug===article.slug))];
+  return [...cmsArticles,...articles.filter(a=>!claimed.has('/bai-viet/'+a.slug)), ...(content.articles as Article[]).filter(article => !known.has(article.slug)&&!claimed.has('/'+article.slug)&&!claimed.has('/bai-viet/'+article.slug)&&!cmsArticles.some(a=>a.slug===article.slug))];
 });

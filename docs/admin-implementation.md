@@ -51,6 +51,25 @@ Các RPC SECURITY DEFINER cho authenticated là có chủ đích và vẫn kiể
   trong UI mới (con dấu/banner mobile/nền banner) cần bản mẫu vị trí trước khi hiển thị, không tự chèn vào nội dung bán hàng.
 - `SEO_ALLOW_INDEXING` không thay đổi. Admin, preview và môi trường xem thử vẫn noindex. Chưa commit/push/deploy/DNS.
 
+## Công cụ chuyển dữ liệu web cũ (chưa chạy trên database thật)
+
+`scripts/import-old-site.mjs` đổi dữ liệu thô đã thu từ admin web cũ sang các file lô JSON (định dạng nhập `tonphuc-cms`)
+để đưa vào `cms_import`. Test: `node --test tests/import-old-site.test.mjs`.
+
+```powershell
+# Dry-run (mặc định): tải ảnh từ tonphuc.com về cache để kiểm tra, ghi lô + report.md/report.json/media.json vào --out
+node scripts/import-old-site.mjs --raw <thư mục JSON thô> --out <thư mục kết quả> --cache-dir <thư mục ảnh>
+# --offline: chỉ dùng cache ảnh. --apply --yes: khung ghi thật, chỉ chạy sau khi duyệt report.md.
+```
+
+- Dry-run không kết nối Supabase; `--apply` cần `--yes`, `IMPORT_ADMIN_EMAIL` và mật khẩu nhập ẩn trong terminal
+  (không nhận qua tham số/file/env), kiểm tra `app_metadata.role=admin`, chỉ chạy với project TonPhucWeb.
+- Chạy lại không nhân đôi: id bản ghi/ảnh sinh ổn định từ id cũ; bản ghi y hệt bị bỏ qua, bản ghi đã có gửi kèm `version`.
+- Quy tắc đã duyệt: hiện → xuất bản nếu đủ điều kiện (thiếu thì nháp), ẩn → `hidden`; slug trùng nhận hậu tố `-2`, `-3`… (ẩn, không `legacy_path`);
+  giá để trống, kho "Liên hệ"; SEO cũ giữ nguyên văn; bài viết giữ URL cũ `/slug` bằng bản ghi redirect → `/bai-viet/slug`.
+- Khối nội dung chỉ gồm paragraph/heading/image/table; danh sách thành đoạn có tiền tố, link giữ ở trường phụ `links` (chưa hiển thị).
+- Xem `report.md` (mục nháp, slug đổi, giá/mã bị bỏ, ảnh lỗi, bảng URL cũ → mới, lỗi kiểm tra) trước khi `--apply`.
+
 ## Bằng chứng kiểm tra
 
 | Kiểm tra | Kết quả |
