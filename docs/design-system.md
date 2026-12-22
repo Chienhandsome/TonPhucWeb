@@ -103,6 +103,8 @@ Trình tự section và lựa chọn sản phẩm tiêu biểu được điều 
 
 ## Mobile và khả năng sử dụng
 
+22/12/2026: ở màn hình ≤600px, cụm Gọi/Zalo/Hỏi AI là thanh ngang cố định ở đáy (nhãn 16px, nút cao 52px) để không che nội dung; desktop giữ cụm dọc góc phải. Mô tả hai nút nổi dưới đây là phương án cũ.
+
 Đã có hai nút liên hệ nổi Gọi điện/Zalo, cố định góc phải dưới trên trang công khai; ẩn ở admin.
 Desktop 54px, mobile 48px, có nhãn trợ năng, tooltip khi hover/focus và khoảng cách safe-area.
 Không có rung/nhấp nháy tự động; hover nhấc nhẹ và tắt chuyển động khi người dùng chọn giảm chuyển động.

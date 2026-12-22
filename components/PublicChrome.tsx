@@ -1,7 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
 import SiteHeader, { SiteFooter } from "./SiteHeader";
-import FloatingContact from "./FloatingContact";
 import ChatWidget from "./chat/ChatWidget";
 export default function PublicChrome({
   position,
@@ -15,7 +14,6 @@ export default function PublicChrome({
   ) : (
     <>
       <SiteFooter />
-      <FloatingContact />
       <ChatWidget />
     </>
   );

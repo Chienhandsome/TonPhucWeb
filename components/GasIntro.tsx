@@ -27,11 +27,11 @@ export default async function GasIntro({intro, products, articles, contact}: {in
     <h2 id="gas-types-title">{t('typesTitle')}</h2>
     <p className="gas-intro-hint">{t('typesHint')}</p>
     <ul className="gas-type-grid">{types.map(type => <li className="gas-type-card" key={type.key}>
-      <h3>{type.count > 0 ? <Link href={`/gas-lanh?gas=${type.key}`}>Gas {type.label}</Link> : <>Gas {type.label}</>}</h3>
+      <h3>{type.count > 0 ? <Link href={`/gas-lanh?gas=${type.key}#ket-qua`}>Gas {type.label}</Link> : <>Gas {type.label}</>}</h3>
       <span className="gas-type-count">{type.count > 0 ? t('productCount', {count: type.count}) : t('noProducts')}</span>
       {type.usage ? <p className="gas-type-usage">{type.usage}<small>{t('usageSource')}</small></p> : <p className="gas-type-usage gas-type-usage-empty">{t('usageMissing')}</p>}
       <div className="gas-type-actions">
-        {type.count > 0 && <Link className="button button-dark" href={`/gas-lanh?gas=${type.key}`}>{t('viewProducts')}</Link>}
+        {type.count > 0 && <Link className="button button-dark" href={`/gas-lanh?gas=${type.key}#ket-qua`}>{t('viewProducts')}</Link>}
         {type.article && <Link className="text-link" href={type.article.href || `/${type.article.slug}`}>{t('readArticle')}</Link>}
         {type.count === 0 && <a className="button button-outline" href={`tel:${contact.phone}`}><Phone size={16} aria-hidden="true"/>{t('askShop')} {contact.phoneDisplay}</a>}
       </div>

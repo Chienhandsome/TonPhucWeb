@@ -4,6 +4,7 @@
   --brand-red-hover: #96151b;
   --brand-yellow: #ffdf45;
   --brand-blue: #09539a;
+  --call-green: #17803f;
   --muted: #334155;
   --accent: var(--brand-blue);
   --accent-light: #edf4fc;
@@ -31,7 +32,6 @@ html {scroll-padding-top:190px}
 .contact-band .button {background:var(--brand-yellow);color:var(--ink)}
 .contact-band .button:hover {background:#ffec8a}
 .site-footer {border-top:4px solid var(--brand-yellow)}
-.floating-contact .floating-phone {background:var(--brand-red)}
 
 @media(max-width:600px) {
   html {scroll-padding-top:165px}
@@ -39,7 +39,6 @@ html {scroll-padding-top:190px}
   .site-header .mobile-toggle {color:var(--brand-red)}
   .main-navigation {background:var(--brand-blue);max-height:calc(100dvh - 155px);overflow-y:auto}
   .main-navigation > a.active {border-left:4px solid var(--brand-yellow);padding-left:8px}
-  .floating-contact .floating-phone {background:var(--brand-red)}
 }
 
 .utility-bar, .site-header, .site-footer, .home-banner, .section,
@@ -151,11 +150,6 @@ html {scroll-padding-top:190px}
 .footer-location-copy .eyebrow {font-size:14px;color:#b6e9e1}
 .footer-location-copy > p:not(.eyebrow) {font-size:16px;line-height:1.7;color:#e2e8f0;max-width:none}
 .footer-directions {font-size:16px;min-height:48px;line-height:1.5}
-.floating-contact-label {display:none}
-.floating-contact-tooltip {font-size:14px}
-.floating-phone {background:var(--accent)}
-.floating-zalo {background:#0062bd}
-.floating-zalo-wordmark {color:#0054a6;font-size:13px}
 
 @media(max-width:1100px) {
   .header-main {gap:20px}
@@ -180,10 +174,10 @@ html {scroll-padding-top:190px}
 }
 @media(max-width:600px) {
   html {scroll-padding-bottom:100px}
-  body:has(.floating-contact) {padding-bottom:84px}
   a, button, input {scroll-margin-bottom:100px}
-  .utility-bar > .container {align-items:flex-start;flex-direction:column;gap:3px;padding-block:7px}
-  .utility-bar span, .utility-bar a {font-size:13px;line-height:1.6}
+  .utility-bar {display:none}
+  .site-header.is-scrolled .header-phone {display:none}
+  .site-header.is-scrolled .header-main {padding-block:8px}
   .header-main {height:auto;min-height:0;padding-block:14px;gap:12px;flex-wrap:wrap}
   .brand {flex:1;min-width:0;gap:10px}
   .brand img {width:42px;height:38px}
@@ -270,13 +264,6 @@ html {scroll-padding-top:190px}
   .footer-location {grid-template-columns:1fr;gap:24px}
   .footer-location-copy h3 {font-size:26px}
   .footer-location-copy > p:not(.eyebrow), .footer-directions {font-size:16px}
-  .floating-contact {left:0;right:0;bottom:0;flex-direction:row;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 18px #122c4210}
-  .floating-contact-button {flex:1;min-width:0;width:auto;height:48px;border:0;border-radius:5px;gap:8px;padding:10px;box-shadow:none;transform:none}
-  .floating-phone {flex:1.2}
-  .floating-contact-button > svg {width:21px;height:21px;flex-shrink:0}
-  .floating-contact-label {display:inline;font-size:16px;font-weight:700;line-height:1.4;white-space:nowrap}
-  .floating-zalo-wordmark {width:29px;height:24px;font-size:13px;flex-shrink:0}
-  .floating-contact-tooltip {display:none}
 }
 
 /* Giai đoạn 1 — trưng bày ga lạnh (22/12/2026): giới thiệu, thẻ loại ga, bộ lọc, thông tin nhanh. */
@@ -316,7 +303,7 @@ html {scroll-padding-top:190px}
 .detail-excerpt {font-size:17px;line-height:1.7;margin:10px 0}
 .product-card-actions {display:flex;gap:8px;margin-top:10px}
 .product-action {flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:5px;font-size:16px;font-weight:700;color:#fff}
-.product-action-call {background:var(--brand-red,#b51e25)}
+.product-action-call {background:var(--call-green)}
 .product-action-call .flat-icon {filter:brightness(0) invert(1)}
 .product-action-zalo {background:#0062bd}
 @media(max-width:1000px) {.gas-type-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -337,16 +324,28 @@ html {scroll-padding-top:190px}
 /* Desktop: trang có thẻ sản phẩm đã có nút Gọi/Zalo trên từng thẻ nên ẩn hai nút nổi góc phải để khách không bị rối.
    Trang chi tiết sản phẩm và mobile (thanh dưới màn hình) giữ nguyên. */
 @media(min-width:601px) {
-  body:has(.product-card):not(:has(.product-detail)) .floating-contact {display:none}
 }
 
-/* Chatbox tư vấn: trên máy tính chỉ có nút chat (gọi/Zalo nằm trong hộp); trên điện thoại nút chat nằm trên thanh gọi. */
-.chat-fab{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:41;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 20px 0 16px;border:3px solid #ffffffeb;border-radius:999px;background:var(--brand-red,#087b83);color:#fff;font:700 16px/1.2 inherit;cursor:pointer;box-shadow:0 4px 18px #102a3c33}
-.chat-fab:focus-visible,.chat-close:focus-visible,.chat-action:focus-visible,.chat-form button:focus-visible{outline:3px solid #122c42;outline-offset:2px}
-.chat-panel{position:fixed;right:24px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:42;width:380px;max-width:calc(100vw - 32px);height:min(600px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#fff;border:1px solid var(--line,#d8e0e6);border-radius:10px;box-shadow:0 12px 40px #102a3c40;overflow:hidden}
-.chat-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#122c42;color:#fff;font-size:17px}
-.chat-close{width:40px;height:40px;border:0;border-radius:6px;background:transparent;color:#fff;font-size:28px;line-height:1;cursor:pointer}
-.chat-notice{margin:0;padding:8px 14px;background:#fff8e6;border-bottom:1px solid #f0e2b6;color:#5c4a10;font-size:13px;line-height:1.45}
+/* Cụm liên hệ cố định góc phải dưới: Gọi, Zalo, Bé Ga Lạnh (chatbox). Hộp chat mở thì cụm ẩn. */
+.contact-cluster{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:41;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cluster-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cluster-circle{position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 14px #102a3c3d;transition:transform .18s,box-shadow .18s}
+.cluster-call .cluster-circle{background:var(--call-green)}
+.cluster-zalo .cluster-circle{background:#0879e8}
+.cluster-ask .cluster-circle{width:68px;height:68px;background:#fff;border-color:#0e5c9e}
+.cluster-ask .cluster-circle img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.cluster-zalo-mark{display:grid;place-items:center;width:34px;height:26px;border-radius:11px 11px 11px 3px;background:#fff;color:#0879e8;font-size:12px;font-weight:800;letter-spacing:-.4px}
+.cluster-ai{position:absolute;top:-6px;right:-6px;min-width:24px;padding:2px 5px;border-radius:999px;background:#f57c00;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;line-height:1.1;text-align:center}
+.cluster-label{padding:1px 7px;border-radius:999px;background:#fff;color:#122c42;font-size:12px;font-weight:800;line-height:1.4;box-shadow:0 1px 5px #102a3c33}
+.cluster-item:hover .cluster-circle,.cluster-item:focus-visible .cluster-circle{transform:translateY(-3px);box-shadow:0 7px 20px #102a3c4d}
+.cluster-ask-wrap{position:relative;display:flex;justify-content:center}
+.chat-teaser{position:absolute;right:calc(100% + 12px);bottom:12px;display:flex;align-items:flex-start;width:max-content;max-width:260px;background:#fff;border:2px solid #0e5c9e;border-radius:14px 14px 2px 14px;box-shadow:0 6px 18px #102a3c33}
+.chat-teaser button{border:0;background:none;font-family:inherit;cursor:pointer}
+.chat-teaser-text{padding:10px 4px 10px 14px;text-align:left;font-size:16px;font-weight:700;line-height:1.45;color:#122c42}
+.chat-teaser-close{width:40px;min-height:44px;flex-shrink:0;font-size:24px;line-height:1;color:#4d6679}
+.cluster-item:focus-visible{outline:3px solid #122c42;outline-offset:3px;border-radius:12px}
+.chat-close{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.chat-close:focus-visible,.chat-action:focus-visible,.chat-form button:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
 .chat-body{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:#f6f8fa}
 .chat-row{display:flex;flex-direction:column;gap:6px}.chat-row-user{align-items:flex-end}
 .chat-msg{margin:0;max-width:88%;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -369,8 +368,49 @@ html {scroll-padding-top:190px}
 .chat-lead-buttons{display:flex;gap:8px;margin-bottom:10px}.chat-submit,.chat-back{min-height:44px;padding:0 14px;border-radius:6px;font:700 15px/1 inherit;cursor:pointer}.chat-submit{flex:1;border:0;background:#122c42;color:#fff}.chat-back{background:#fff;color:#122c42;border:2px solid #122c42}
 .chat-lead .chat-actions{padding:8px 0;border-top:1px solid var(--line,#d8e0e6);background:transparent}
 @media(max-width:600px){
- .chat-fab{right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));min-height:48px;padding:0 16px 0 12px;border-width:2px}
+ /* Điện thoại: thanh Gọi · Zalo · Hỏi AI ở đáy để không che nội dung. */
+ .contact-cluster{left:0;right:0;bottom:0;flex-direction:row;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line);box-shadow:0 -3px 12px #122c421f}
+ .cluster-item{flex:1;min-width:0;min-height:52px;flex-direction:row;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:10px}
+ .cluster-circle,.cluster-ask .cluster-circle{width:36px;height:36px;border-width:2px;box-shadow:none}
+ .cluster-item:hover .cluster-circle,.cluster-item:focus-visible .cluster-circle{transform:none;box-shadow:none}
+ .cluster-zalo-mark{width:28px;height:22px;font-size:10px}
+ .cluster-ai{display:none}
+ .cluster-label{font-size:16px;padding:0;box-shadow:none;background:none;white-space:nowrap}
+ .cluster-ask-wrap{flex:1;min-width:0}
+ .cluster-ask-wrap .cluster-ask{width:100%}
+ .chat-teaser{right:0;bottom:calc(100% + 14px);border-radius:14px 14px 2px 14px;max-width:min(270px,calc(100vw - 24px))}
+ html{scroll-padding-bottom:84px}
+ .site-footer{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .main-navigation{max-height:calc(100dvh - 190px)}
  .chat-panel{inset:0;width:auto;max-width:none;height:100dvh;border-radius:0;border:0;z-index:60}
- .chat-fab[aria-expanded="true"]{display:none}
 }
-@media(prefers-reduced-motion:reduce){.chat-fab{transition:none}}
+@media(prefers-reduced-motion:reduce){.cluster-circle{transition:none}.cluster-item:hover .cluster-circle{transform:none}}
+
+/* Khung chat v2: lớn hơn, đầu hộp có avatar + trạng thái, gợi ý theo tab. */
+.chat-panel{position:fixed;right:24px;bottom:24px;z-index:42;width:440px;max-width:calc(100vw - 32px);height:min(720px,calc(100dvh - 48px));display:flex;flex-direction:column;background:#fff;border:1px solid #cfd9e1;border-radius:16px;box-shadow:0 18px 50px #102a3c4d;overflow:hidden}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:12px 10px 12px 16px;background:linear-gradient(135deg,#0e5c9e,#122c42);color:#fff}
+.chat-id{display:flex;align-items:center;gap:12px}.chat-id strong{display:block;font-size:17px;line-height:1.25}.chat-id small{display:block;font-size:13px;color:#cfe6f7}
+.chat-avatar{position:relative;display:block;width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid #fff;flex:none}.chat-avatar img{width:100%;height:100%;border-radius:50%}
+.chat-avatar i{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#2fbf5b;border:2px solid #122c42}
+.chat-body{padding:16px;gap:12px;background:linear-gradient(#f3f7fb,#eaf1f7)}
+.chat-bot-line{display:flex;align-items:flex-end;gap:8px;max-width:94%}.chat-mini{width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid #cfd9e1;flex:none}
+.chat-bot-line .chat-msg{max-width:none;border-radius:14px 14px 14px 4px;box-shadow:0 1px 3px #102a3c14}
+.chat-user{border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,#0e5c9e,#122c42)}
+.chat-msg{font-size:15.5px;line-height:1.55}
+.chat-links{margin-left:36px}
+.chat-suggest{padding:10px 12px 4px;background:#fff;border-top:1px solid #dbe4ea}
+.chat-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.chat-tabs::-webkit-scrollbar{display:none}
+.chat-tabs button{flex:none;min-height:36px;padding:0 11px;border:1px solid #b9cbd9;border-radius:999px;background:#fff;color:#1d3b55;font:700 14px/1 inherit;cursor:pointer}
+.chat-tabs button.is-active{background:#0e5c9e;border-color:#0e5c9e;color:#fff}
+.chat-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px}
+.chat-chips button{min-height:38px;padding:6px 12px;border:1px solid #9cc2de;border-radius:12px;background:#eef6fc;color:#0b4a7a;font:600 14px/1.3 inherit;text-align:left;cursor:pointer}
+.chat-chips button:hover{background:#dcedf9}.chat-chips button:disabled{opacity:.5;cursor:not-allowed}
+.chat-tabs button:focus-visible,.chat-chips button:focus-visible{outline:3px solid #122c42;outline-offset:2px}
+.chat-actions{padding:6px 12px 8px;border-top:0;gap:6px}.chat-action{min-height:40px;font-size:13.5px;border-radius:999px}
+.chat-form{padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #dbe4ea}
+.chat-form textarea{border-radius:12px}.chat-form button{border-radius:12px;background:#0e5c9e}
+@media(max-width:600px){.chat-panel{inset:0;width:auto;max-width:none;height:100dvh;border-radius:0;border:0;z-index:60}.chat-chips button{font-size:14.5px}}
+
+.result-heading {font-size:22px;line-height:1.4;margin:0 0 14px}
+.empty-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.empty-actions .button {min-height:48px;font-size:16px}

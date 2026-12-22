@@ -101,3 +101,10 @@ export function gasFacets(products: Filterable[]) {
 }
 
 export const gasLabel = (key: string) => GAS_TYPES.find(t => t.key === key)?.label || key;
+
+/** Sản phẩm cùng danh mục, ưu tiên cùng loại ga với sản phẩm đang xem. */
+export function relatedProducts<T extends { slug: string; title: string; category: string }>(all: T[], current: T, limit = 3): T[] {
+  const type = current.category === 'gas-lanh' ? gasTypeOf(current.title) : '';
+  const rank = (p: T) => (type && gasTypeOf(p.title) === type ? 0 : 1);
+  return all.filter(p => p.category === current.category && p.slug !== current.slug).sort((a, b) => rank(a) - rank(b)).slice(0, limit);
+}

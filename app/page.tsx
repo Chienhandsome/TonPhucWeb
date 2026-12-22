@@ -13,6 +13,8 @@ import {homeHeadings} from '@/lib/cms/config';
 export async function generateMetadata(){return await cmsMetadata('seo','trang-chu','/')||{};}
 
 export const dynamic = 'force-dynamic';
+// Slider nhập từ web cũ lưu URL đầy đủ tonphuc.com; đổi thành đường dẫn nội bộ để nút không rời khỏi web mới.
+function internalHref(value:unknown){const raw=String(value||'').trim();if(!raw)return '/san-pham';try{const url=new URL(raw);if(['tonphuc.com','www.tonphuc.com'].includes(url.hostname))return `${url.pathname||'/'}${url.search}${url.hash}`;}catch{}return raw;}
 const bannerSlides = banners.map(({sourceUrl, sourcePage, ...slide}) => slide);
 
 export default async function HomePage() {
@@ -21,7 +23,7 @@ export default async function HomePage() {
   const cms=await publicRecords();
   const {h1,h2,h3}=homeHeadings(cms.find(r=>r.kind==='seo'&&r.slug==='trang-chu')?.data);
   const config=cms.find(r=>r.kind==='slider_settings')?.data;
-  const dbSlides=cms.filter(r=>r.kind==='slider').sort((a,b)=>(a.data.sort_order||0)-(b.data.sort_order||0)).map(r=>({id:r.id,image:r.data.image,width:1366,height:576,title:r.title,description:r.data.description||'',href:r.data.href||'/san-pham',buttonLabel:r.data.button_label||''}));
+  const dbSlides=cms.filter(r=>r.kind==='slider').sort((a,b)=>(a.data.sort_order||0)-(b.data.sort_order||0)).map(r=>({id:r.id,image:r.data.image,width:1366,height:576,title:r.title,description:r.data.description||'',href:internalHref(r.data.href),buttonLabel:r.data.button_label||''}));
   const sb=getSupabase();const configured=sb?await sb.rpc('cms_module_configured',{module_kind:'slider'}):{data:false,error:null};if(configured.error)throw new Error(configured.error.message);
   const icons=[Snowflake,Component,Layers3,Wrench,Wind,Box,Droplets,Box];
   const featured=products.filter(product=>product.featured||product.source!=='cms'&&product.category==='gas-lanh').slice(0,6);

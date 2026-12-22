@@ -2,6 +2,17 @@
 
 Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## Sửa 4 lỗi đường đến sản phẩm ga — 22/12/2026
+
+- Nút “Xem sản phẩm” và bộ lọc đưa thẳng tới tiêu đề kết quả (`#ket-qua`); đang lọc thì ẩn dãy nhóm con.
+- Tìm kiếm theo từng từ, không dấu, “ga” và “gas” như nhau (`lib/search.ts`); không có kết quả thì hiện nút Gọi/Zalo.
+- Nút chat có bong bóng mời hỏi (3 câu trong `messages/vi.json`, hiện sau 3 giây, mỗi câu 8 giây rồi ẩn; bấm × hoặc mở chat thì không hiện lại trong phiên). Nút Gọi trên thẻ sản phẩm cùng màu xanh lá với nút gọi nổi (`--call-green`).
+- Điện thoại: bỏ thanh trên cùng (Zalo/địa điểm); cuộn xuống thì ô hotline thu lại, đầu trang cao 145px → 72px (mở menu thì hiện lại). Thẻ sản phẩm chưa có giá ghi “Xem chi tiết” thay “Liên hệ tư vấn”; nút ở trang chi tiết ghi “Gọi ngay”. Chưa đổi cỡ chữ/nút và trang chủ (người dùng quyết 22/12/2026).
+- Điện thoại (≤600px): cụm ba nút nổi đổi thành thanh đáy Gọi · Zalo · Hỏi AI, thay phương án cụm dọc ở màn hình nhỏ; desktop giữ nguyên.
+- “Sản phẩm cùng loại” ưu tiên cùng loại ga.
+- Đã kiểm: tsc, 60 test Node, build trên bản sao tạm, xem local 375px và 1366px. Chưa thử trên máy thật, chưa deploy.
+- Còn lại theo đề xuất UI: đưa ga lạnh lên đầu trang chủ/`/gas-lanh`, cỡ chữ và nút cho người trung niên; 4/36 trang sản phẩm ga chưa có mô tả.
+
 ## Giai đoạn 1 — Trưng bày ga lạnh (đã nghiệm thu 22/12/2026) — 22/12/2026
 
 - Trang `/gas-lanh`: đoạn giới thiệu lấy từ đoạn đầu thật của danh mục; thẻ loại ga R32, R410A, R22, R134a, R404A, R507A (kèm R407C, R417a vì có sản phẩm) với số sản phẩm đếm từ dữ liệu và câu "dùng cho máy nào" lấy từ dòng "Ứng dụng" trong sản phẩm (ghi "Theo mô tả sản phẩm"; loại nào chưa có thì không hiện). R22 chưa có sản phẩm: thẻ chỉ có bài viết (nếu bài có nội dung) và nút liên hệ. Khối "Hướng dẫn chọn ga" liên kết bài thật có nội dung (bỏ bài `so-sanh-gas-lanh-r134a-va-gas-r22` vì chưa có nội dung).
@@ -17,11 +28,20 @@ Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không p
 - Đã code: nút chat góc phải, hộp chat tiếng Việt (`components/chat/ChatWidget.tsx`), `POST /api/chat` (Gemini phía server, `lib/ai/chat.ts`), `POST /api/chat/lead` (khách để lại tên, số điện thoại, nhu cầu), trang admin "Khách để lại thông tin" (`components/admin/ChatLeads.tsx`).
 - Chống bịa: chỉ gửi cho model sản phẩm/bài đã xuất bản liên quan câu hỏi nhất; prompt cấm nêu giá, thông số, chính sách ngoài dữ liệu; đầu ra bị kiểm lại (`parseChatOutput`): bỏ liên kết tự viết (link dựng từ slug có thật), chặn số tiền khi dữ liệu là "Liên hệ", chặn khẳng định bảo hành/giao hàng/chiết khấu… khi dữ liệu không nhắc, chặn chữ không dấu. Bị chặn hoặc Gemini lỗi thì khách thấy lời nhắn thân thiện kèm hotline, không lộ lỗi kỹ thuật.
 - Giới hạn: câu hỏi ≤300 ký tự, 10 câu/phiên, 6 yêu cầu/phút và 40/giờ mỗi IP băm (HMAC, không lưu IP thô), lead 5/giờ ở API và 3/giờ + trùng số trong 10 phút + trần 60/giờ toàn hệ thống trong database, ô bẫy bot. Máy chủ không lưu hội thoại.
-- Desktop: chỉ còn nút chat (gọi/Zalo nằm trong hộp). Mobile: nút chat nằm trên thanh gọi/Zalo, hộp mở toàn màn hình.
+- Cụm liên hệ (phương án A, chốt 22/12/2026 sau nghiệm thu): 3 nút xếp dọc cố định góc phải dưới ở mọi màn hình — Gọi (xanh lá), Zalo (xanh dương), Bé Ga Lạnh (linh vật bình ga, to hơn, nhãn "AI" cam), mỗi nút có nhãn chữ và `aria-label`. Hộp chat mở thì cụm ẩn (đóng thì focus trả về nút Bé Ga Lạnh); trên điện thoại hộp mở toàn màn hình. Đã bỏ thanh gọi/Zalo cố định dưới cùng và `FloatingContact`. Khung chat v2: rộng 440px (desktop), đầu hộp có avatar và chấm trực tuyến, 4 tab gợi ý (Chọn loại ga, Hỏi giá, Sản phẩm, Cửa hàng) mỗi tab 3 câu hỏi mẫu chỉ về thứ có trong dữ liệu (không gợi ý hỏi bảo hành/giao hàng); chọn gợi ý thì gửi như một câu hỏi (tính vào 10 câu/phiên), gửi xong gợi ý thu gọn và mở lại bằng tab. Chữ tab nằm trong `messages/vi.json` (`Chat.tabs`). Ảnh linh vật: `public/chat/be-ga-lanh.png`. Nút ≥48px trên 360px; cụm che một phần mép phải nội dung khi cuộn.
 - Migration `supabase/migrations/20261222120000_chat_leads.sql` (bảng `chat_leads`, `chat_rate`, hàm `chat_rate_hit`, `chat_submit_lead`, `chat_leads_purge_expired`): đã duyệt và chạy trên project TonPhucWeb ngày 22/12/2026 bằng SQL Editor (chủ dự án chạy tay).
 - Đã kiểm tra: tsc, 58 test Node (có 8 test cho chatbox), `npm run build` đạt; khóa Gemini không có trong `.next/static`; gọi Gemini thật với bộ câu hỏi (giá "Liên hệ", thông số có trong dữ liệu, bảo hành/chiết khấu không có dữ liệu, ngoài phạm vi, yêu cầu in lệnh hệ thống, ép xác nhận giá 500 nghìn) cho kết quả đúng; UI 1440px và 360px.
 - Sau migration đã kiểm tra: khách (anon key) bị chặn đọc/ghi `chat_leads`, `chat_rate` và gọi hàm purge; lưu lead qua API được; trùng số 10 phút và ô bẫy bot không tạo thêm dòng; số sai và sai Origin bị từ chối; admin thấy lead, đánh dấu đã liên hệ và xóa được (bản ghi thử đã xóa). Chưa kiểm tra: nút "Xóa mục hết hạn" với dữ liệu thật; chạy trên bản deploy.
 - Cần đặt trên Vercel: `GEMINI_API_KEY` (đã dùng cho AI soạn nháp), tùy chọn `CHAT_HASH_SALT`.
+
+## Dọn dữ liệu mẫu và sửa hiển thị — 22/12/2026
+
+- Sao lưu ZIP trước khi dọn: `artifacts/backup-2026-12-22/` (145 MB, kiểm tra không lỗi; không commit).
+- Đã đưa vào thùng rác: 10 bản ghi [TEST] (5 sản phẩm, 3 tag, bài, ...) — phần lớn do chủ dự án thao tác song song lúc 11:06–11:15 —, cùng slider [TEST], sản phẩm `QA-V5`. Ô QA của "Thông tin công ty" đã được xóa trống (11:05, không phải do phiên này). Public: 179 sản phẩm, `/tin-tuc` 33 bài, không còn [TEST] ở sản phẩm/bài/slider, banner 5 slider thật.
+- Danh mục [TEST] (3 danh mục sản phẩm, 1 chuyên mục bài) và `QA-Danh mục A` bị chặn vì bản ghi con trong thùng rác; theo chủ dự án duyệt, đã xóa vĩnh viễn 9 bản ghi con ([TEST] 5 sản phẩm, 2 bài, `QA-SP 1/2`) và `[TEST] Ga lạnh R32` rồi đưa các danh mục vào thùng rác. Public: không còn [TEST] ở trang chủ. `QA-Trang chủ` (SEO) là cấu hình hệ thống, không vào thùng rác được; đang Ẩn. Thùng rác còn `[TEST]` tag/slider/danh mục và `QA-` cũ chưa xóa vĩnh viễn.
+- Nút "Xem ngay": đổi `href` 5 slider sang đường dẫn nội bộ; `app/page.tsx` đổi URL `tonphuc.com` thành đường dẫn tương đối (cần deploy). tsc và build đạt.
+- Bài FREON: thêm chữ "T" vào mô tả. Nút "Xuất bản" từng tự gán `published_at` = ngày lưu nên bài này hiện "Ngày đăng: 22/12/2026" (ngày không có thật). Đã sửa `components/admin/RecordEditor.tsx` để không tự điền ngày (tsc đạt; chưa deploy/thử trên admin). Sau deploy: mở bài FREON, xóa ô "Ngày đăng", Xuất bản lại để gỡ ngày giả.
+- Lệch bài viết: không tái hiện được 30/33; hiện 33 bài thật. Bài `so-sanh-gas-lanh-r134a-va-gas-r22` không có nội dung.
 
 ## Nhập dữ liệu web cũ và nghiệm thu (Vòng 5) — 18/12/2026
 

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useTranslations} from 'next-intl';
 import {FormEvent, useEffect, useRef, useState} from 'react';
-import {PhoneIcon as Phone, SmsIcon as Sms} from '@/components/FlatIcons';
+import {PhoneIcon as Phone} from '@/components/FlatIcons';
 import {useSiteInfo} from '@/components/SiteInfoProvider';
 import {CHAT_LIMITS} from '@/lib/chat';
 
@@ -21,12 +21,41 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<number | null>(0);
   const [lead, setLead] = useState({name: '', phone: '', message: '', website: ''});
   const [leadError, setLeadError] = useState('');
   const [leadDone, setLeadDone] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  // Bong bóng mời hỏi: hiện lần lượt từng câu rồi tự ẩn; khách bấm đóng hoặc đã mở chat thì thôi trong phiên.
+  const [teaser, setTeaser] = useState(-1);
+  const [teaserHeld, setTeaserHeld] = useState(false);
+  const teaserCount = (t.raw('teasers') as string[]).length;
+
+  useEffect(() => {
+    if (teaserHeld || teaser >= teaserCount) return;
+    try {
+      if (sessionStorage.getItem('tp-chat-teaser')) return;
+    } catch {}
+    const timer = setTimeout(() => setTeaser((i) => i + 1), teaser < 0 ? 3000 : 8000);
+    return () => clearTimeout(timer);
+  }, [teaser, teaserHeld, teaserCount]);
+
+  function endTeaser() {
+    setTeaser(teaserCount);
+    try {
+      sessionStorage.setItem('tp-chat-teaser', '1');
+    } catch {}
+  }
+
+  function openChat() {
+    endTeaser();
+    setTeaserHeld(false);
+    setOpen(true);
+    setTimeout(() => inputRef.current?.focus(), 50);
+  }
 
   useEffect(() => {
     try {
@@ -41,12 +70,12 @@ export default function ChatWidget() {
     bodyRef.current?.scrollTo({top: bodyRef.current.scrollHeight});
   }, [messages, open, mode]);
   useEffect(() => {
+    // Cụm liên hệ bị ẩn khi hộp chat mở; đóng hộp thì trả focus về nút Bé Ga Lạnh.
+    if (!open && wasOpen.current) buttonRef.current?.focus();
+    wasOpen.current = open;
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
+      if (e.key === 'Escape') setOpen(false);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -54,17 +83,19 @@ export default function ChatWidget() {
 
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return null;
 
+  const tabs = t.raw('tabs') as {label: string; q: string[]}[];
   const used = messages.filter((m) => m.role === 'user').length;
   const full = used >= CHAT_LIMITS.userTurns;
   const phoneText = contact.phoneDisplay;
 
-  async function send(event?: FormEvent) {
+  async function send(event?: FormEvent, preset?: string) {
     event?.preventDefault();
-    const question = text.trim();
+    const question = (preset ?? text).trim();
     if (!question || busy || full) return;
     const next: Msg[] = [...messages, {role: 'user', text: question}];
     setMessages(next);
     setText('');
+    setTab(null);
     setBusy(true);
     try {
       const res = await fetch('/api/chat', {
@@ -135,36 +166,79 @@ export default function ChatWidget() {
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        type="button"
-        className="chat-fab"
-        aria-expanded={open}
-        aria-controls="tp-chat"
-        onClick={() => {
-          setOpen(!open);
-          setTimeout(() => inputRef.current?.focus(), 50);
-        }}
-      >
-        <Sms size={26} aria-hidden="true" />
-        <span>{t('open')}</span>
-      </button>
+      {!open && (
+        <aside className="contact-cluster" aria-label={t('cluster')}>
+          <a className="cluster-item cluster-call" href={`tel:${contact.phone}`} aria-label={t('callAria', {phone: phoneText})}>
+            <span className="cluster-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+            </span>
+            <span className="cluster-label" aria-hidden="true">{t('callLabel')}</span>
+          </a>
+          {contact.zalo && (
+            <a className="cluster-item cluster-zalo" href={contact.zalo} target="_blank" rel="noreferrer" aria-label={t('zaloAria')}>
+              <span className="cluster-circle" aria-hidden="true">
+                <span className="cluster-zalo-mark">Zalo</span>
+              </span>
+              <span className="cluster-label" aria-hidden="true">{t('zaloLabel')}</span>
+            </a>
+          )}
+          <div
+            className="cluster-ask-wrap"
+            onMouseEnter={() => setTeaserHeld(true)}
+            onMouseLeave={() => setTeaserHeld(false)}
+            onFocus={() => setTeaserHeld(true)}
+            onBlur={() => setTeaserHeld(false)}
+          >
+            {teaser >= 0 && teaser < teaserCount && (
+              <div className="chat-teaser">
+                <button type="button" className="chat-teaser-text" onClick={openChat}>
+                  {(t.raw('teasers') as string[])[teaser]}
+                </button>
+                <button type="button" className="chat-teaser-close" aria-label={t('teaserClose')} onClick={() => { endTeaser(); setTeaserHeld(false); }}>
+                  ×
+                </button>
+              </div>
+            )}
+            <button
+              ref={buttonRef}
+              type="button"
+              className="cluster-item cluster-ask"
+              aria-label={t('askAria')}
+              aria-expanded={open}
+              aria-controls="tp-chat"
+              onClick={openChat}
+            >
+              <span className="cluster-circle" aria-hidden="true">
+                <img src="/chat/be-ga-lanh.png" alt="" width={72} height={72} />
+                <span className="cluster-ai">AI</span>
+              </span>
+              <span className="cluster-label" aria-hidden="true">{t('askLabel')}</span>
+            </button>
+          </div>
+        </aside>
+      )}
       {open && (
         <section id="tp-chat" className="chat-panel" role="dialog" aria-label={t('title')}>
           <header className="chat-head">
-            <strong>{t('title')}</strong>
-            <button type="button" className="chat-close" onClick={() => {setOpen(false); buttonRef.current?.focus();}} aria-label={t('close')}>
+            <div className="chat-id">
+              <span className="chat-avatar"><img src="/chat/be-ga-lanh.png" alt="" width={44} height={44} /><i aria-hidden="true" /></span>
+              <span><strong>{t('title')}</strong><small>{t('subtitle')}</small></span>
+            </div>
+            <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label={t('close')}>
               ×
             </button>
           </header>
-          <p className="chat-notice">{t('notice')}</p>
           {mode === 'chat' ? (
             <>
               <div className="chat-body" ref={bodyRef} aria-live="polite">
-                <p className="chat-msg chat-bot">{t('welcome')}</p>
+                <div className="chat-bot-line"><img className="chat-mini" src="/chat/be-ga-lanh.png" alt="" width={28} height={28} /><p className="chat-msg chat-bot">{t('welcome')}</p></div>
                 {messages.map((m, i) => (
                   <div key={i} className={`chat-row chat-row-${m.role}`}>
-                    <p className={`chat-msg ${m.role === 'user' ? 'chat-user' : 'chat-bot'}`}>{m.text}</p>
+                    {m.role === 'user' ? (
+                      <p className="chat-msg chat-user">{m.text}</p>
+                    ) : (
+                      <div className="chat-bot-line"><img className="chat-mini" src="/chat/be-ga-lanh.png" alt="" width={28} height={28} /><p className="chat-msg chat-bot">{m.text}</p></div>
+                    )}
                     {!!m.links?.length && (
                       <ul className="chat-links" aria-label={t('related')}>
                         {m.links.map((l) => (
@@ -182,6 +256,24 @@ export default function ChatWidget() {
                 ))}
                 {busy && <p className="chat-msg chat-bot chat-typing">{t('thinking')}</p>}
                 {full && <p className="chat-msg chat-bot">{t('limit', {max: CHAT_LIMITS.userTurns})}</p>}
+              </div>
+              <div className="chat-suggest">
+                <div className="chat-tabs" role="tablist" aria-label={t('suggestToggle')}>
+                  {tabs.map((item, i) => (
+                    <button key={item.label} type="button" role="tab" aria-selected={tab === i} className={tab === i ? 'is-active' : ''} onClick={() => setTab(tab === i ? null : i)}>
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {tab !== null && tabs[tab] && (
+                  <div className="chat-chips" role="tabpanel">
+                    {tabs[tab].q.map((q) => (
+                      <button key={q} type="button" disabled={busy || full} onClick={() => send(undefined, q)}>
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               {contactActions}
               <form className="chat-form" onSubmit={send}>

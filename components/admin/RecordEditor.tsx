@@ -77,12 +77,8 @@ export default function RecordEditor({
         status,
         data: { ...form.data },
       };
-      if (
-        module.kind === "article" &&
-        status === "published" &&
-        !payload.data.published_at
-      )
-        payload.data.published_at = new Date().toISOString();
+      // Không tự điền ngày đăng: bài nhập từ web cũ chưa có ngày gốc, chỉ hiện ngày khi người dùng nhập.
+      if (!payload.data.published_at) delete payload.data.published_at;
       const invalid =
         schemaJsonError(payload.data.schema_json) ||
         mapEmbedUrlError(payload.data.map_embed_url);
