@@ -9,7 +9,7 @@ import {useSiteInfo} from '@/components/SiteInfoProvider';
 import {CHAT_LIMITS} from '@/lib/chat';
 
 type ChatLinkItem = {title: string; url: string; kind: 'product' | 'article'};
-type Msg = {role: 'user' | 'assistant'; text: string; links?: ChatLinkItem[]; offer?: boolean; error?: boolean};
+type Msg = {role: 'user' | 'assistant'; text: string; links?: ChatLinkItem[]; offer?: boolean; error?: boolean; streaming?: boolean};
 
 // Hộp chat tư vấn. Lịch sử chỉ nằm trong tab (sessionStorage), máy chủ không lưu hội thoại.
 export default function ChatWidget() {
@@ -65,7 +65,7 @@ export default function ChatWidget() {
   }, []);
   useEffect(() => {
     try {
-      sessionStorage.setItem('tp-chat', JSON.stringify(messages.slice(-30)));
+      sessionStorage.setItem('tp-chat', JSON.stringify(messages.filter((m) => !m.streaming).slice(-30)));
     } catch {}
     bodyRef.current?.scrollTo({top: bodyRef.current.scrollHeight});
   }, [messages, open, mode]);
@@ -100,18 +100,75 @@ export default function ChatWidget() {
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', Accept: 'text/event-stream'},
         body: JSON.stringify({messages: next.filter((m) => !m.error).map(({role, text}) => ({role, text}))}),
       });
-      const data = await res.json().catch(() => ({}));
-      if (data.answer) setMessages([...next, {role: 'assistant', text: data.answer, links: data.links, offer: data.offerContact}]);
-      else setMessages([...next, {role: 'assistant', text: data.error || t('networkError', {phone: phoneText}), offer: true, error: true}]);
+      if (res.body && (res.headers.get('content-type') || '').includes('text/event-stream')) {
+        await readStream(res.body, next);
+      } else {
+        // Lỗi trước khi bắt đầu trả lời (quá nhanh, sai yêu cầu…) vẫn là JSON.
+        const data = await res.json().catch(() => ({}));
+        if (data.answer) setMessages([...next, {role: 'assistant', text: data.answer, links: data.links, offer: data.offerContact}]);
+        else setMessages([...next, {role: 'assistant', text: data.error || t('networkError', {phone: phoneText}), offer: true, error: true}]);
+      }
     } catch {
       setMessages([...next, {role: 'assistant', text: t('networkError', {phone: phoneText}), offer: true, error: true}]);
     } finally {
       setBusy(false);
       inputRef.current?.focus();
     }
+  }
+
+  // Đọc SSE: các câu đã qua kiểm tra hiện dần như đang gõ; sự kiện `done` mang bản chính thức (có liên kết) thay cho chữ đang hiện.
+  async function readStream(body: ReadableStream<Uint8Array>, base: Msg[]) {
+    let queue = '';
+    let shown = '';
+    let ended = false;
+    let final: {answer: string; links?: ChatLinkItem[]; offerContact?: boolean} | null = null;
+    const revealed = new Promise<void>((resolve) => {
+      const tick = () => {
+        if (queue) {
+          const n = Math.max(2, Math.ceil(queue.length / 15));
+          shown += queue.slice(0, n);
+          queue = queue.slice(n);
+          setMessages([...base, {role: 'assistant', text: shown, streaming: true}]);
+          setTimeout(tick, 22);
+        } else if (ended) resolve();
+        else setTimeout(tick, 22);
+      };
+      tick();
+    });
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    try {
+      for (;;) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, {stream: true});
+        let end: number;
+        while ((end = buffer.indexOf('\n\n')) >= 0) {
+          const block = buffer.slice(0, end);
+          buffer = buffer.slice(end + 2);
+          const event = /^event: (.+)$/m.exec(block)?.[1];
+          const raw = /^data: (.*)$/m.exec(block)?.[1];
+          if (!raw) continue;
+          let data: any;
+          try {
+            data = JSON.parse(raw);
+          } catch {
+            continue;
+          }
+          if (event === 'delta' && typeof data.text === 'string') queue += data.text;
+          else if (event === 'done' && typeof data.answer === 'string') final = data;
+        }
+      }
+    } catch {}
+    ended = true;
+    await revealed;
+    if (final) setMessages([...base, {role: 'assistant', text: final.answer, links: final.links, offer: final.offerContact}]);
+    else if (shown) setMessages([...base, {role: 'assistant', text: shown, offer: true}]);
+    else setMessages([...base, {role: 'assistant', text: t('networkError', {phone: phoneText}), offer: true, error: true}]);
   }
 
   async function submitLead(event: FormEvent) {
@@ -230,7 +287,7 @@ export default function ChatWidget() {
           </header>
           {mode === 'chat' ? (
             <>
-              <div className="chat-body" ref={bodyRef} aria-live="polite">
+              <div className="chat-body" ref={bodyRef} aria-live="polite" aria-busy={busy}>
                 <div className="chat-bot-line"><img className="chat-mini" src="/chat/be-ga-lanh.png" alt="" width={28} height={28} /><p className="chat-msg chat-bot">{t('welcome')}</p></div>
                 {messages.map((m, i) => (
                   <div key={i} className={`chat-row chat-row-${m.role}`}>
@@ -254,7 +311,7 @@ export default function ChatWidget() {
                     {m.offer && i === messages.length - 1 && <p className="chat-offer">{t('offer')}</p>}
                   </div>
                 ))}
-                {busy && <p className="chat-msg chat-bot chat-typing">{t('thinking')}</p>}
+                {busy && !messages[messages.length - 1]?.streaming && <p className="chat-msg chat-bot chat-typing">{t('thinking')}</p>}
                 {full && <p className="chat-msg chat-bot">{t('limit', {max: CHAT_LIMITS.userTurns})}</p>}
               </div>
               <div className="chat-suggest">

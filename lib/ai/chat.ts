@@ -1,11 +1,12 @@
 import "server-only";
-import { DraftError, generate } from "./draft";
+import { DraftError, generate, generateStream } from "./draft";
 import { getCatalog, getArticles } from "@/lib/catalog";
 import { getSiteInfo } from "@/lib/cms/site";
 import { usageOf, kgOf, gasTypeOf, gasLabel } from "@/lib/gas";
 import {
   Candidate,
   ChatMessage,
+  AnswerStream,
   ChatReply,
   parseChatOutput,
   rankCandidates,
@@ -89,7 +90,7 @@ export function fallbackReply(contact: { phoneDisplay: string }): ChatResult {
   };
 }
 
-export async function answer(messages: ChatMessage[]): Promise<ChatResult> {
+async function prepare(messages: ChatMessage[]) {
   const site = await getSiteInfo();
   const { contact } = site;
   const { productSources, articleSources, categoryNames } = await sources();
@@ -114,6 +115,11 @@ export async function answer(messages: ChatMessage[]): Promise<ChatResult> {
       noi_dung: m.text,
     })),
   };
+  return { contact, candidates, input };
+}
+
+export async function answer(messages: ChatMessage[]): Promise<ChatResult> {
+  const { contact, candidates, input } = await prepare(messages);
   try {
     let raw: string;
     try {
@@ -131,4 +137,46 @@ export async function answer(messages: ChatMessage[]): Promise<ChatResult> {
     console.error("[chat] lỗi Gemini:", error?.status || error?.message);
   }
   return fallbackReply(contact);
+}
+
+export type ChatEvent = { type: "delta"; text: string } | { type: "done"; reply: ChatResult };
+
+/**
+ * Trả lời theo luồng: nhả từng câu đã qua bộ lọc (AnswerStream), cuối cùng gửi bản chính thức
+ * do parseChatOutput quyết định. Bị chặn hoặc lỗi thì bản cuối là lời nhắn thân thiện kèm hotline.
+ */
+export async function* answerStream(messages: ChatMessage[]): AsyncGenerator<ChatEvent> {
+  const { contact, candidates, input } = await prepare(messages);
+  try {
+    let raw = "";
+    for (let attempt = 0; ; attempt++) {
+      const parser = new AnswerStream(candidates);
+      let released = false;
+      raw = "";
+      try {
+        for await (const chunk of generateStream(PROMPT, input, SCHEMA, TIMEOUT_MS)) {
+          raw += chunk;
+          const text = parser.push(chunk);
+          if (text) {
+            released = true;
+            yield { type: "delta", text };
+          }
+        }
+        break;
+      } catch (error: any) {
+        // Lỗi tạm thời phía Gemini: thử lại một lần, chỉ khi chưa nhả chữ nào cho khách.
+        if (attempt === 0 && !released && error instanceof DraftError && [502, 503].includes(error.status)) continue;
+        throw error;
+      }
+    }
+    const reply = parseChatOutput(raw, candidates);
+    if (reply) {
+      yield { type: "done", reply };
+      return;
+    }
+    console.error("[chat] câu trả lời bị bộ lọc chống bịa loại:", raw.slice(0, 200));
+  } catch (error: any) {
+    console.error("[chat] lỗi Gemini:", error?.status || error?.message);
+  }
+  yield { type: "done", reply: fallbackReply(contact) };
 }

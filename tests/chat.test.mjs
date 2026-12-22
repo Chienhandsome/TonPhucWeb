@@ -67,3 +67,22 @@ test('đầu ra: nhắc tên chủ đề để mời liên hệ thì được, k
   assert.ok(chat.parseChatOutput(J({answer:'Về chính sách chiết khấu cho đại lý, mời bạn liên hệ hotline để được tư vấn chi tiết nhé.',offer_contact:true}),cand));
   assert.equal(chat.parseChatOutput(J({answer:'Đại lý được chiết khấu 10 phần trăm khi lấy số lượng lớn, bạn liên hệ hotline nhé.',offer_contact:true}),cand),null);
 });
+
+test('tách chuỗi answer từ JSON đến dần, kể cả dấu thoát bị cắt đôi',()=>{
+  const full='{"answer":"Dòng 1\\nGas \\"R32\\" – \\u00e1 bền","products":[],"offer_contact":false}';
+  const want='Dòng 1\nGas "R32" – á bền';
+  for(let size=1;size<=7;size++){let acc='',last='';for(let i=0;i<full.length;i+=size){acc+=full.slice(i,i+size);const r=chat.extractAnswer(acc);assert.ok(want.startsWith(r.text),`tiền tố ở bước ${i}/${size}: ${r.text}`);assert.ok(r.text.startsWith(last),'chỉ dài thêm');last=r.text;}
+    const r=chat.extractAnswer(acc);assert.equal(r.text,want);assert.equal(r.complete,true);}
+  assert.equal(J(chat.extractAnswer('{"offer_contact":true')),J({text:'',complete:false}));
+});
+test('phát theo luồng chỉ nhả câu trọn vẹn và đã qua bộ lọc',()=>{
+  const cands=[{kind:'product',slug:'a',title:'Gas R32',url:'/a',facts:'Giá: Liên hệ',price:false}];
+  const run=(answer,size=5)=>{const s=new chat.AnswerStream(cands);const json=J({answer,products:['a'],offer_contact:true});let out='';for(let i=0;i<json.length;i+=size)out+=s.push(json.slice(i,i+size));return out;};
+  assert.equal(run('Gas R32 dùng cho máy lạnh. Bạn cần bình mấy kg?'),'Gas R32 dùng cho máy lạnh. Bạn cần bình mấy kg?');
+  assert.equal(run('Gas R32 dùng cho máy lạnh. Bình này giá 500 nghìn đồng.'),'Gas R32 dùng cho máy lạnh.','câu nêu giá khi dữ liệu là Liên hệ không được nhả');
+  assert.equal(run('Cửa hàng có bảo hành 12 tháng cho gas.'),'','câu cam kết bảo hành bị giữ');
+  assert.equal(run('Câu một đầy đủ dấu. Câu hai cũng đầy đủ dấu.',3),'Câu một đầy đủ dấu. Câu hai cũng đầy đủ dấu.');
+  const linked='Xem www.abc.com/x để biết thêm. Gas R32 dùng cho máy lạnh.';
+  assert.equal(run(linked),chat.parseChatOutput(J({answer:linked,products:[],offer_contact:false}),cands).answer,'chữ nhả ra khớp bản cuối đã làm sạch');
+  const part=new chat.AnswerStream(cands);assert.equal(part.push('{"answer":"Câu một đang viết dở'),'','chưa trọn câu thì chưa nhả');
+});

@@ -2,6 +2,13 @@
 
 Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## Chatbox trả lời theo SSE — 22/12/2026
+
+- `POST /api/chat` với `Accept: text/event-stream` trả luồng SSE: `ready`, nhiều `delta` (từng câu), cuối cùng `done` (bản chính thức có liên kết, `offerContact`). Không có header đó thì vẫn trả JSON như cũ (công cụ/test cũ không đổi). Lỗi trước khi trả lời (403, 400, 413, 429) vẫn là JSON.
+- Chống bịa vẫn giữ: Gemini được gọi ở chế độ stream (`generateStream` trong `lib/ai/draft.ts`), nhưng `AnswerStream` (`lib/chat.ts`) chỉ nhả những câu trọn vẹn và đã qua `answerBlocked` (cộng dồn từ đầu). Câu nêu giá khi dữ liệu là "Liên hệ", câu hứa bảo hành/giao hàng… bị giữ lại, khách không thấy. Bản cuối vẫn do `parseChatOutput` quyết định; bị chặn hoặc lỗi giữa chừng thì `done` mang lời nhắn kèm hotline và khung chat thay chữ đang hiện bằng lời nhắn đó.
+- Khung chat đọc SSE, hiện chữ dần như đang gõ, khi xong thay bằng bản chính thức và hiện liên kết. Tin đang đến dở không lưu vào sessionStorage.
+- Đã kiểm: tsc, 62 test Node (thêm test tách JSON đến dần và lọc theo luồng), build trên bản sao tạm, gọi Gemini thật qua `curl` (SSE và JSON) và qua khung chat 1440px. Thời gian chờ chữ đầu tiên vẫn khoảng 4–5 giây vì phần lớn là độ trễ của Gemini; SSE chủ yếu giúp khách thấy câu trả lời hiện dần thay vì chờ đủ cả đoạn. Từng gặp một lần Gemini trả 502 hai lần liền khi thử (không tái hiện được); lỗi này giờ ghi chi tiết vào log máy chủ (`[gemini-stream]`). Chưa thử trên Vercel và điện thoại thật.
+
 ## Sửa 4 lỗi đường đến sản phẩm ga — 22/12/2026
 
 - Nút “Xem sản phẩm” và bộ lọc đưa thẳng tới tiêu đề kết quả (`#ket-qua`); đang lọc thì ẩn dãy nhóm con.

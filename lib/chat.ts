@@ -168,6 +168,31 @@ const missingDiacritics = (text: string) => {
 
 export type ChatReply = { answer: string; links: ChatLink[]; offerContact: boolean };
 
+/** Làm sạch chữ model trả: bỏ Markdown, liên kết tự viết. */
+export function cleanAnswer(value: string): string {
+  return value
+    .replace(/\r\n?/g, "\n")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/(?:https?:\/\/|www\.)\S+/gi, "")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/^[ \t]*#+[ \t]*/gm, "")
+    .trim();
+}
+
+/** true nếu câu trả lời (đã làm sạch) vi phạm quy tắc chống bịa. */
+export function answerBlocked(answer: string, candidates: Candidate[]): boolean {
+  if (!answer || answer.length > CHAT_LIMITS.answer) return true;
+  if (missingDiacritics(answer)) return true;
+  const facts = fold(candidates.map((c) => c.facts + " " + c.title).join(" "));
+  if (PRICE.test(answer) && !candidates.some((c) => c.price)) return true;
+  // Chỉ nhắc tên chủ đề ("về chính sách chiết khấu, mời liên hệ") thì không phải cam kết.
+  const lower = answer.toLowerCase().replace(new RegExp("(?:chính sách|về|vấn đề|việc)\\s+(?:" + CLAIMS.join("|") + ")", "g"), "");
+  for (const claim of CLAIMS)
+    if (lower.includes(claim) && !facts.includes(fold(claim)) && !DISCLAIMER.test(answer)) return true;
+  return false;
+}
+
 /**
  * Không tin đầu ra của model. Giữ câu trả lời chỉ khi:
  * không có liên kết do model tự viết, không nêu giá khi dữ liệu không có giá số,
@@ -182,22 +207,8 @@ export function parseChatOutput(output: string, candidates: Candidate[]): ChatRe
     return null;
   }
   if (typeof raw?.answer !== "string") return null;
-  const answer = raw.answer
-    .replace(/\r\n?/g, "\n")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/(?:https?:\/\/|www\.)\S+/gi, "")
-    .replace(/\*\*|__|`/g, "")
-    .replace(/^[ \t]*#+[ \t]*/gm, "")
-    .trim();
-  if (!answer || answer.length > CHAT_LIMITS.answer) return null;
-  if (missingDiacritics(answer)) return null;
-  const facts = fold(candidates.map((c) => c.facts + " " + c.title).join(" "));
-  if (PRICE.test(answer) && !candidates.some((c) => c.price)) return null;
-  // Chỉ nhắc tên chủ đề ("về chính sách chiết khấu, mời liên hệ") thì không phải cam kết.
-  const lower = answer.toLowerCase().replace(new RegExp("(?:chính sách|về|vấn đề|việc)\\s+(?:" + CLAIMS.join("|") + ")", "g"), "");
-  for (const claim of CLAIMS)
-    if (lower.includes(claim) && !facts.includes(fold(claim)) && !DISCLAIMER.test(answer)) return null;
+  const answer = cleanAnswer(raw.answer);
+  if (answerBlocked(answer, candidates)) return null;
   const pick = (slugs: unknown, kind: Candidate["kind"]) =>
     (Array.isArray(slugs) ? slugs : [])
       .map((slug) => candidates.find((c) => c.kind === kind && c.slug === slug))
@@ -206,4 +217,69 @@ export function parseChatOutput(output: string, candidates: Candidate[]): ChatRe
     .slice(0, 3)
     .map((c) => ({ title: c.title, url: c.url, kind: c.kind }));
   return { answer, links, offerContact: raw.offer_contact === true };
+}
+
+/**
+ * Lấy dần giá trị chuỗi "answer" từ JSON đang đến từng mảnh.
+ * Trả chữ đã giải mã đến chỗ hiện có (bỏ nửa dấu thoát dở dang) và cờ complete khi chuỗi đã đóng.
+ */
+export function extractAnswer(json: string): { text: string; complete: boolean } {
+  const start = /"answer"\s*:\s*"/.exec(json);
+  if (!start) return { text: "", complete: false };
+  const map: Record<string, string> = { n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", '"': '"', "\\": "\\", "/": "/" };
+  let out = "";
+  for (let i = start.index + start[0].length; i < json.length; i++) {
+    const ch = json[i];
+    if (ch === '"') return { text: out, complete: true };
+    if (ch !== "\\") {
+      out += ch;
+      continue;
+    }
+    const next = json[i + 1];
+    if (next === undefined) break;
+    if (next === "u") {
+      const hex = json.slice(i + 2, i + 6);
+      if (!/^[0-9a-fA-F]{4}$/.test(hex)) break;
+      out += String.fromCharCode(parseInt(hex, 16));
+      i += 5;
+    } else {
+      out += map[next] ?? next;
+      i += 1;
+    }
+  }
+  return { text: out, complete: false };
+}
+
+/**
+ * Phát câu trả lời theo luồng nhưng vẫn giữ bộ lọc chống bịa: chỉ nhả ra những CÂU đã trọn vẹn
+ * và đã qua `answerBlocked` (cộng dồn từ đầu). Câu chưa qua được giữ lại, không bao giờ hiện cho khách.
+ * Kết quả cuối vẫn do `parseChatOutput` quyết định; nếu khác phần đã nhả, phía khách thay bằng bản cuối.
+ */
+export class AnswerStream {
+  private json = "";
+  private sent = "";
+  private diverged = false;
+  constructor(private candidates: Candidate[]) {}
+
+  push(chunk: string): string {
+    this.json += chunk;
+    if (this.diverged) return "";
+    const { text, complete } = extractAnswer(this.json);
+    let cut = complete ? text.length : 0;
+    if (!complete) {
+      const boundary = /[.!?…](?=\s)|\n/g;
+      for (let m = boundary.exec(text); m; m = boundary.exec(text)) cut = m.index + m[0].length;
+    }
+    if (!cut) return "";
+    const cleaned = cleanAnswer(text.slice(0, cut));
+    if (cleaned.length <= this.sent.length) return "";
+    if (!cleaned.startsWith(this.sent)) {
+      this.diverged = true;
+      return "";
+    }
+    if (answerBlocked(cleaned, this.candidates)) return "";
+    const delta = cleaned.slice(this.sent.length);
+    this.sent = cleaned;
+    return delta;
+  }
 }

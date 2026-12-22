@@ -367,6 +367,50 @@ export async function generate(prompt: string, input: object, schema: object, ti
   return interaction.output_text;
 }
 
+/** Như `generate` nhưng trả chữ về từng mảnh ngay khi Gemini sinh ra (chuỗi JSON đang đến dần). */
+export async function* generateStream(prompt: string, input: object, schema: object, timeoutMs = TIMEOUT_MS): AsyncGenerator<string> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) throw new DraftError("Máy chủ chưa có GEMINI_API_KEY nên chưa soạn được bằng AI.", 503);
+  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+  const client = new GoogleGenAI({ apiKey, vertexai: false });
+  const signal = AbortSignal.timeout(timeoutMs);
+  const timeout = () => new DraftError("Gemini phản hồi quá lâu. Hãy thử lại hoặc rút ngắn nội dung.", 504);
+  let stream: AsyncIterable<any>;
+  try {
+    stream = (await client.interactions.create(
+      {
+        model,
+        system_instruction: prompt,
+        input: JSON.stringify(input),
+        response_format: { type: "text", mime_type: "application/json", schema },
+        generation_config: { thinking_level: "low" },
+        store: false,
+        stream: true,
+      } as any,
+      { maxRetries: 0, fetch_options: { signal } },
+    )) as unknown as AsyncIterable<any>;
+  } catch (error) {
+    if (signal.aborted) throw timeout();
+    throw apiError(error, model);
+  }
+  try {
+    for await (const event of stream) {
+      if (event?.event_type === "step.delta" && event.delta?.type === "text" && event.delta.text) yield event.delta.text as string;
+      else if (event?.event_type === "error") {
+        console.error("[gemini-stream] sự kiện lỗi:", JSON.stringify(event.error)?.slice(0, 300));
+        throw apiError(event.error, model);
+      }
+      else if (event?.event_type === "interaction.completed" && event.interaction?.status && event.interaction.status !== "completed")
+        throw new DraftError("Gemini không trả về kết quả đầy đủ.");
+    }
+  } catch (error) {
+    if (signal.aborted) throw timeout();
+    if (error instanceof DraftError) throw error;
+    console.error("[gemini-stream] lỗi khi đọc luồng:", (error as any)?.status, String((error as any)?.message || error).slice(0, 300));
+    throw apiError(error, model);
+  }
+}
+
 export async function createQuestions(content: string) {
   return parseQuestions(
     await generate(

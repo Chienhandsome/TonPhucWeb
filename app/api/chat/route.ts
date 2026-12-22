@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { answer, fallbackReply } from "@/lib/ai/chat";
+import { answer, answerStream, fallbackReply } from "@/lib/ai/chat";
 import { CHAT_LIMITS, parseChatInput } from "@/lib/chat";
 import { allowed, clientHash, sameHost } from "@/lib/chat-guard";
 import { getSiteInfo } from "@/lib/cms/site";
@@ -24,6 +24,40 @@ export async function POST(request: Request) {
   ) {
     const { contact } = await getSiteInfo();
     return json({ error: `Bạn hỏi hơi nhanh, vui lòng đợi một lúc rồi thử lại. Cần gấp thì gọi hotline ${contact.phoneDisplay} nhé.` }, 429);
+  }
+  // Khách (trình duyệt) xin SSE: trả lời từng câu khi Gemini đang viết; công cụ khác vẫn nhận JSON như cũ.
+  if ((request.headers.get("accept") || "").includes("text/event-stream")) {
+    const encoder = new TextEncoder();
+    const body = new ReadableStream({
+      async start(controller) {
+        const send = (event: string, data: object) => {
+          try {
+            controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+          } catch {}
+        };
+        try {
+          send("ready", {});
+          for await (const item of answerStream(input.messages)) {
+            if (request.signal.aborted) break;
+            if (item.type === "delta") send("delta", { text: item.text });
+            else send("done", item.reply);
+          }
+        } catch {
+          const { contact } = await getSiteInfo().catch(() => ({ contact: { phoneDisplay: "" } }) as any);
+          send("done", fallbackReply(contact));
+        }
+        try {
+          controller.close();
+        } catch {}
+      },
+    });
+    return new Response(body, {
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-store, no-transform",
+        "X-Accel-Buffering": "no",
+      },
+    });
   }
   try {
     return json(await answer(input.messages));
