@@ -2,6 +2,14 @@ import Link from "next/link";
 import ContentBlocks from "./ContentBlocks";
 import { CmsRecord } from "@/lib/cms/config";
 import { safeUrl } from "@/lib/cms/validation";
+/** Các phần phụ của sản phẩm CMS (chức năng, xuất xứ gốc, quy cách, thông số, ảnh phụ), dùng trong trang chi tiết sản phẩm. */
+export function CmsProductExtras({data: d, title}: {data: Record<string, any>; title: string}) {
+  return <>
+    {[["functions", "Chức năng"], ["origin_content", "Xuất xứ"]].map(([key, heading]) => d[key]?.length > 0 && <section key={key}><h2>{heading}</h2><ContentBlocks blocks={d[key]} /></section>)}
+    {d.specs?.length > 0 && <div className="prose-content"><table><tbody>{d.specs.map((row: any, i: number) => <tr key={i}><th>{row.name}</th><td>{row.value}</td></tr>)}</tbody></table></div>}
+    {d.gallery?.map((image: string, i: number) => <img key={i} src={safeUrl(image)} alt={d.gallery_alts?.[i] || title} style={{maxHeight: 400, objectFit: "contain", marginBlock: 20}} />)}
+  </>;
+}
 export default function CmsContent({
   record: r,
   phone = "",

@@ -277,5 +277,65 @@ html {scroll-padding-top:190px}
   .floating-contact-label {display:inline;font-size:16px;font-weight:700;line-height:1.4;white-space:nowrap}
   .floating-zalo-wordmark {width:29px;height:24px;font-size:13px;flex-shrink:0}
   .floating-contact-tooltip {display:none}
-  .floating-contact.is-overlapping {visibility:hidden;pointer-events:none}
+}
+
+/* Giai đoạn 1 — trưng bày ga lạnh (22/12/2026): giới thiệu, thẻ loại ga, bộ lọc, thông tin nhanh. */
+.gas-intro {padding-top:32px}
+.gas-intro-text {font-size:18px;line-height:1.75;max-width:900px;margin:0 0 28px}
+.gas-intro h2 {font-size:26px;line-height:1.4;margin:0 0 6px}
+.gas-intro-hint {font-size:16px;line-height:1.6;color:var(--muted);margin:0 0 18px}
+.gas-type-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;margin:0 0 36px;padding:0}
+.gas-type-card {display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:18px}
+.gas-type-card h3 {font-size:22px;line-height:1.4;margin:0}
+.gas-type-card h3 a {color:var(--accent)}
+.gas-type-count {font-size:15px;font-weight:700;color:var(--ink)}
+.gas-type-usage {font-size:16px;line-height:1.65;margin:0;flex:1}
+.gas-type-usage small {display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.gas-type-usage-empty {color:var(--muted)}
+.gas-type-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:6px}
+.gas-type-actions .button {min-height:48px;font-size:16px}
+.gas-guide {border-top:1px solid var(--line);padding-top:28px;margin-bottom:12px}
+.gas-guide ul {margin:0;padding-left:22px;display:grid;gap:8px}
+.gas-guide a {font-size:17px;line-height:1.6;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.gas-help {font-size:17px;font-weight:700;margin:24px 0 0}
+.gas-filters {display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 14px;margin:0 0 18px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#f6f8f7}
+.gas-filter-field {display:grid;gap:4px;flex:1 1 150px;min-width:0;font-size:15px;font-weight:700}
+.gas-filter-field select {min-height:48px;font-size:16px;font-weight:400;border:1px solid var(--line);border-radius:5px;background:#fff;padding:0 10px;width:100%}
+.gas-filters .button {min-height:48px}
+.gas-filters .text-link {min-height:48px;display:inline-flex;align-items:center}
+.product-facts, .detail-facts {margin:0;display:grid;gap:4px}
+.product-facts {margin:0 0 10px;font-size:15px;line-height:1.5}
+.product-facts div, .detail-facts div {display:flex;gap:8px}
+.product-facts dt, .detail-facts dt {color:var(--muted);flex:0 0 auto}
+.product-facts dt::after, .detail-facts dt::after {content:":"}
+.product-facts dd, .detail-facts dd {margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.detail-facts {font-size:17px;line-height:1.6;margin:14px 0}
+.detail-facts div {flex-wrap:wrap}
+.detail-facts dt {min-width:100px}
+.detail-facts dd {flex:1 1 140px;font-weight:600}
+.detail-excerpt {font-size:17px;line-height:1.7;margin:10px 0}
+.product-card-actions {display:flex;gap:8px;margin-top:10px}
+.product-action {flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:5px;font-size:16px;font-weight:700;color:#fff}
+.product-action-call {background:var(--brand-red,#b51e25)}
+.product-action-call .flat-icon {filter:brightness(0) invert(1)}
+.product-action-zalo {background:#0062bd}
+@media(max-width:1000px) {.gas-type-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px) {
+  .gas-intro {padding-top:20px}
+  .gas-intro-text {font-size:17px}
+  .gas-intro h2 {font-size:23px}
+  .gas-type-grid {grid-template-columns:1fr}
+  .gas-filter-field {flex-basis:100%}
+  .gas-filters .button {flex:1}
+  .product-card-actions {gap:6px}
+}
+.gas-type-actions .text-link {color:var(--accent);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.product-detail {align-items:start}
+.detail-image {position:sticky;top:150px}
+@media(max-width:800px) {.detail-image {position:static}}
+
+/* Desktop: trang có thẻ sản phẩm đã có nút Gọi/Zalo trên từng thẻ nên ẩn hai nút nổi góc phải để khách không bị rối.
+   Trang chi tiết sản phẩm và mobile (thanh dưới màn hình) giữ nguyên. */
+@media(min-width:601px) {
+  body:has(.product-card):not(:has(.product-detail)) .floating-contact {display:none}
 }

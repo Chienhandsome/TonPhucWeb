@@ -2,6 +2,16 @@
 
 Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## Giai đoạn 1 — Trưng bày ga lạnh (đã nghiệm thu 22/12/2026) — 22/12/2026
+
+- Trang `/gas-lanh`: đoạn giới thiệu lấy từ đoạn đầu thật của danh mục; thẻ loại ga R32, R410A, R22, R134a, R404A, R507A (kèm R407C, R417a vì có sản phẩm) với số sản phẩm đếm từ dữ liệu và câu "dùng cho máy nào" lấy từ dòng "Ứng dụng" trong sản phẩm (ghi "Theo mô tả sản phẩm"; loại nào chưa có thì không hiện). R22 chưa có sản phẩm: thẻ chỉ có bài viết (nếu bài có nội dung) và nút liên hệ. Khối "Hướng dẫn chọn ga" liên kết bài thật có nội dung (bỏ bài `so-sanh-gas-lanh-r134a-va-gas-r22` vì chưa có nội dung).
+- Lọc theo loại ga (nhận từ tiêu đề, `lib/gas.ts`), thương hiệu, quy cách (kg) bằng tham số URL; tìm không dấu nay đúng với chữ Đ hoa ("Ấn Độ" tìm được bằng "an do"), tìm cả thương hiệu/xuất xứ/loại ga. Số lượng đối chiếu dữ liệu thật: R404A 9, R410A 6, R134a 6, R507A 5, R32 5, R407C 4, R417a 1, tổng 36; R22 0.
+- Thẻ sản phẩm: loại ga, quy cách, xuất xứ, nút Gọi và Zalo. Trang chi tiết sản phẩm CMS dùng chung bố cục với bản snapshot (ảnh, thông tin nhanh, nút gọi/Zalo, địa chỉ, cùng loại). Hotline/Zalo/địa chỉ lấy từ `getSiteInfo()` (CMS, dự phòng `data/site-info.json`).
+- Thanh liên hệ cố định dưới màn hình trên điện thoại luôn hiện (bỏ cơ chế tự ẩn khi đè nội dung), trang có khoảng trống cuối để không che chữ.
+- Dữ liệu: đã ghi `brand` (35), quy cách `packaging` (33), `origin` (10) cho 36 sản phẩm gas theo CSV được duyệt (`scripts/enrich-gas-fields.mjs`, chỉ điền ô trống, không đổi schema). Sao lưu trước khi ghi nằm ngoài repo (`../TonPhucWeb-backups/`). Danh sách thương hiệu nhận từ tiêu đề là danh sách cố định trong script, cần thêm thủ công nếu có hãng mới.
+- Chưa có: số di động, giờ mở cửa, tên/địa chỉ tiếng Anh, bản đồ trong dữ liệu công ty (đã để trống, chưa hiển thị); chính sách giao hàng/bảo hành không hiển thị.
+- Kiểm tra: TypeScript, 51 Node tests (thêm `tests/gas.test.mjs`), 7 SEO tests và `npm run build` đạt; xem trên dev server 1440px và 360px (không tràn ngang, thanh liên hệ không che chân trang). Chưa deploy; chưa chạy `scripts/check-ui.mjs`.
+
 ## Nhập dữ liệu web cũ và nghiệm thu (Vòng 5) — 18/12/2026
 
 - Đã nhập 380 bản ghi từ web cũ vào database thật bằng `scripts/import-old-site.mjs` (xem `docs/admin-implementation.md`): 258 sản phẩm (179 xuất bản, 73 ẩn, 6 nháp), 38 bài (33 xuất bản, 5 ẩn), 27 danh mục, 9 tags, 13 slider (5 xuất bản), 2 liên kết xã hội, 33 chuyển hướng `/slug` → `/bai-viet/slug`, khoảng 530 ảnh.
