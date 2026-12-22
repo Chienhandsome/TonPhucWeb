@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {OrganizationIcon as Building2, ExpandIcon as ChevronDown, CollapseIcon as ChevronUp, RedoIcon as CornerUpRight, DatabaseIcon as Database, ExternalIcon as ExternalLink, DocumentIcon as FileText, TreeStructureIcon as FolderTree, OpenedFolderIcon as Folders, ClockIcon as History, PictureIcon as ImageIcon, AddImageIcon as ImagePlus, StackOfPhotosIcon as Images, StatisticsIcon as LayoutDashboard, NewsIcon as Newspaper, PackageIcon as Package, SearchIcon as Search, ShareIcon as Share2, BookmarkIcon as Tag, FullTrashIcon as Trash2, BusinessmanIcon as UserRound, type FlatIcon} from '@/components/FlatIcons';
+import {OrganizationIcon as Building2, ExpandIcon as ChevronDown, CollapseIcon as ChevronUp, RedoIcon as CornerUpRight, DatabaseIcon as Database, ExternalIcon as ExternalLink, DocumentIcon as FileText, TreeStructureIcon as FolderTree, OpenedFolderIcon as Folders, ClockIcon as History, PictureIcon as ImageIcon, AddImageIcon as ImagePlus, StackOfPhotosIcon as Images, StatisticsIcon as LayoutDashboard, NewsIcon as Newspaper, PackageIcon as Package, SearchIcon as Search, ShareIcon as Share2, SupportIcon as Support, BookmarkIcon as Tag, FullTrashIcon as Trash2, BusinessmanIcon as UserRound, type FlatIcon} from '@/components/FlatIcons';
 import { useRouter, useSearchParams } from "next/navigation";
 import { cmsBrowser } from "@/lib/cms/browser";
 import { getSupabase } from "@/lib/supabase";
@@ -13,6 +13,7 @@ import {
 } from "@/lib/cms/config";
 import RecordEditor from "./RecordEditor";
 import MediaLibrary from "./MediaLibrary";
+import ChatLeads from "./ChatLeads";
 import { BulkBar, RowControls, RowPick } from "./ListActions";
 import {
   batchReport,
@@ -28,6 +29,7 @@ const DataTools = dynamic(() => import("./DataTools"), {
 const extras = [
   ["thu-vien", "Thư viện ảnh"],
   ["thung-rac", "Thùng rác"],
+  ["khach-de-lai", "Khách để lại thông tin"],
   ["du-lieu", "Sao lưu và nhập dữ liệu"],
   ["nhat-ky", "Nhật ký"],
   ["tai-khoan", "Tài khoản"],
@@ -47,6 +49,7 @@ const navIcons: Record<string, FlatIcon> = {
   "lien-ket": Share2,
   seo: Search,
   "chuyen-huong": CornerUpRight,
+  "khach-de-lai": Support,
   "du-lieu": Database,
   "nhat-ky": History,
   "tai-khoan": UserRound,
@@ -588,7 +591,7 @@ function AdminWorkspace({
               .map(moduleLink)}
             {extras
               .filter(([path]) =>
-                ["thu-vien", "thung-rac", "du-lieu"].includes(path),
+                ["thu-vien", "thung-rac", "khach-de-lai", "du-lieu"].includes(path),
               )
               .map(extraLink)}
           </div>
@@ -737,6 +740,8 @@ function AdminWorkspace({
             </>
           ) : section === "thu-vien" ? (
             <MediaLibrary />
+          ) : section === "khach-de-lai" ? (
+            <ChatLeads onMessage={setMessage} />
           ) : section === "du-lieu" ? (
             <DataTools records={records} onDone={load} />
           ) : section === "tai-khoan" ? (

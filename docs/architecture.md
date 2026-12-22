@@ -136,3 +136,9 @@ xem [SEO/AIO](seo-aio.md) trước khi đổi cấu hình phát hành. Robots ch
 Dev dùng `.next-dev`, build/start production dùng `.next` theo phase trong next.config.js;
 hai output được tách để tránh lỗi ghi đè module. Vẫn chỉ chạy một server trên mỗi cổng.
 Bản xem trước chạy dev trên cổng 3000. Có thể kiểm tra production song song ở cổng khác như 3100.
+
+## Chatbox khách
+
+- Giao diện `components/chat/ChatWidget.tsx` (gắn trong `PublicChrome`, ẩn ở `/admin`). Logic thuần ở `lib/chat.ts` (kiểm đầu vào, chọn dữ liệu liên quan, kiểm đầu ra), gọi Gemini ở `lib/ai/chat.ts` (dùng `generate` của `lib/ai/draft.ts`), chặn tần suất ở `lib/chat-guard.ts`.
+- `POST /api/chat` và `POST /api/chat/lead` kiểm Origin cùng host, không có phiên đăng nhập. Khách không có quyền đọc/ghi trực tiếp `chat_leads`, `chat_rate`; chỉ gọi hàm `chat_rate_hit`, `chat_submit_lead`. Admin đọc/cập nhật/xóa lead qua RLS (`cms_is_admin()`) và `chat_leads_purge_expired()`.
+- Lead lưu 90 ngày (`expires_at`), xóa bằng nút trong admin; chưa có job tự động.

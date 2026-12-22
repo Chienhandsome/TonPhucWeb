@@ -319,7 +319,7 @@ function apiError(error: any, model: string) {
 }
 
 /** Một lần gọi Gemini có structured output, trả về chuỗi JSON chưa kiểm tra. */
-async function generate(prompt: string, input: object, schema: object) {
+export async function generate(prompt: string, input: object, schema: object, timeoutMs = TIMEOUT_MS) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey)
     throw new DraftError(
@@ -328,7 +328,7 @@ async function generate(prompt: string, input: object, schema: object) {
     );
   const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
   const client = new GoogleGenAI({ apiKey, vertexai: false });
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  const signal = AbortSignal.timeout(timeoutMs);
   let interaction;
   try {
     interaction = await client.interactions.create(

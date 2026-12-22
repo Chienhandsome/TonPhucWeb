@@ -12,6 +12,17 @@ Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không p
 - Chưa có: số di động, giờ mở cửa, tên/địa chỉ tiếng Anh, bản đồ trong dữ liệu công ty (đã để trống, chưa hiển thị); chính sách giao hàng/bảo hành không hiển thị.
 - Kiểm tra: TypeScript, 51 Node tests (thêm `tests/gas.test.mjs`), 7 SEO tests và `npm run build` đạt; xem trên dev server 1440px và 360px (không tràn ngang, thanh liên hệ không che chân trang). Chưa deploy; chưa chạy `scripts/check-ui.mjs`.
 
+## Giai đoạn 2 — Chatbox tư vấn cho khách (đã áp dụng migration, chờ nghiệm thu) — 22/12/2026
+
+- Đã code: nút chat góc phải, hộp chat tiếng Việt (`components/chat/ChatWidget.tsx`), `POST /api/chat` (Gemini phía server, `lib/ai/chat.ts`), `POST /api/chat/lead` (khách để lại tên, số điện thoại, nhu cầu), trang admin "Khách để lại thông tin" (`components/admin/ChatLeads.tsx`).
+- Chống bịa: chỉ gửi cho model sản phẩm/bài đã xuất bản liên quan câu hỏi nhất; prompt cấm nêu giá, thông số, chính sách ngoài dữ liệu; đầu ra bị kiểm lại (`parseChatOutput`): bỏ liên kết tự viết (link dựng từ slug có thật), chặn số tiền khi dữ liệu là "Liên hệ", chặn khẳng định bảo hành/giao hàng/chiết khấu… khi dữ liệu không nhắc, chặn chữ không dấu. Bị chặn hoặc Gemini lỗi thì khách thấy lời nhắn thân thiện kèm hotline, không lộ lỗi kỹ thuật.
+- Giới hạn: câu hỏi ≤300 ký tự, 10 câu/phiên, 6 yêu cầu/phút và 40/giờ mỗi IP băm (HMAC, không lưu IP thô), lead 5/giờ ở API và 3/giờ + trùng số trong 10 phút + trần 60/giờ toàn hệ thống trong database, ô bẫy bot. Máy chủ không lưu hội thoại.
+- Desktop: chỉ còn nút chat (gọi/Zalo nằm trong hộp). Mobile: nút chat nằm trên thanh gọi/Zalo, hộp mở toàn màn hình.
+- Migration `supabase/migrations/20261222120000_chat_leads.sql` (bảng `chat_leads`, `chat_rate`, hàm `chat_rate_hit`, `chat_submit_lead`, `chat_leads_purge_expired`): đã duyệt và chạy trên project TonPhucWeb ngày 22/12/2026 bằng SQL Editor (chủ dự án chạy tay).
+- Đã kiểm tra: tsc, 58 test Node (có 8 test cho chatbox), `npm run build` đạt; khóa Gemini không có trong `.next/static`; gọi Gemini thật với bộ câu hỏi (giá "Liên hệ", thông số có trong dữ liệu, bảo hành/chiết khấu không có dữ liệu, ngoài phạm vi, yêu cầu in lệnh hệ thống, ép xác nhận giá 500 nghìn) cho kết quả đúng; UI 1440px và 360px.
+- Sau migration đã kiểm tra: khách (anon key) bị chặn đọc/ghi `chat_leads`, `chat_rate` và gọi hàm purge; lưu lead qua API được; trùng số 10 phút và ô bẫy bot không tạo thêm dòng; số sai và sai Origin bị từ chối; admin thấy lead, đánh dấu đã liên hệ và xóa được (bản ghi thử đã xóa). Chưa kiểm tra: nút "Xóa mục hết hạn" với dữ liệu thật; chạy trên bản deploy.
+- Cần đặt trên Vercel: `GEMINI_API_KEY` (đã dùng cho AI soạn nháp), tùy chọn `CHAT_HASH_SALT`.
+
 ## Nhập dữ liệu web cũ và nghiệm thu (Vòng 5) — 18/12/2026
 
 - Đã nhập 380 bản ghi từ web cũ vào database thật bằng `scripts/import-old-site.mjs` (xem `docs/admin-implementation.md`): 258 sản phẩm (179 xuất bản, 73 ẩn, 6 nháp), 38 bài (33 xuất bản, 5 ẩn), 27 danh mục, 9 tags, 13 slider (5 xuất bản), 2 liên kết xã hội, 33 chuyển hướng `/slug` → `/bai-viet/slug`, khoảng 530 ảnh.
