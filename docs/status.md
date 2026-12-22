@@ -234,3 +234,7 @@ Không còn endpoint thiếu; đồ thị vô hướng gộp 89 quan hệ cùng 
 Quyết định nghiệp vụ → product.md; code/schema/luồng dữ liệu → architecture.md;
 mốc công việc và bằng chứng → file này; cách chạy/env → README và tài liệu setup.
 Không chép secret, mật khẩu hoặc toàn bộ hội thoại vào tài liệu.
+
+## 20/12/2026 — đổi bộ icon
+
+Thay `lucide-react` bằng icon flat-color-icons (`components/FlatIcons.tsx`, 40 SVG nhúng trong code, giấy phép MIT/Good Boy). Đã chạy tsc, build và xem một số trang công khai, admin tổng quan và danh sách sản phẩm. Chưa xem hết màn hình admin; icon chờ người dùng duyệt.

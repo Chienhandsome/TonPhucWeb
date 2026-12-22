@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowUpRight, ChevronRight, Snowflake, Wind, Wrench, Layers3, Component, Droplets, Box} from 'lucide-react';
+import {UpRightIcon as ArrowUpRight, NextIcon as ChevronRight, BiomassIcon as Snowflake, EngineeringIcon as Wind, SupportIcon as Wrench, ServicesIcon as Layers3, ElectronicsIcon as Component, FactoryIcon as Droplets, PackageIcon as Box} from '@/components/FlatIcons';
 import {getTranslations} from 'next-intl/server';
 import {aboutBlocks, getCatalog, getArticles} from '@/lib/catalog';
 import ProductCard from '@/components/ProductCard';
@@ -30,7 +30,7 @@ export default async function HomePage() {
     <HomeBanner slides={configured.data?dbSlides:bannerSlides} delay={Math.max(2,Number(config?.delay)||6)*1000} autoplayEnabled={config?.autoplay!==false}/>
     {(h1||h2||h3)&&<div className="container home-headings">{h1&&<h1>{h1}</h1>}{h2&&<h2>{h2}</h2>}{h3&&<h3>{h3}</h3>}</div>}
     <section className="section container"><div className="section-heading"><div><p className="eyebrow">{t('catalogEyebrow')}</p><h2>{t('catalogTitle')}</h2></div><Link href="/san-pham" className="text-link">{t('allProducts')}<ArrowUpRight size={17}/></Link></div>
-      <div className="category-grid">{categories.map((category,index)=>{const Icon=icons[index%icons.length];return <Link href={`/${category.slug}`} key={category.slug} className="category-tile"><span className="category-icon"><Icon size={29} strokeWidth={1.4}/></span><span>{category.title}</span><ChevronRight size={16}/></Link>;})}</div>
+      <div className="category-grid">{categories.map((category,index)=>{const Icon=icons[index%icons.length];return <Link href={`/${category.slug}`} key={category.slug} className="category-tile"><span className="category-icon"><Icon size={29}/></span><span>{category.title}</span><ChevronRight size={16}/></Link>;})}</div>
     </section>
     <section className="section section-soft"><div className="container"><div className="section-heading"><div><p className="eyebrow">{t('featuredEyebrow')}</p><h2>{t('featuredTitle')}</h2></div><Link href="/gas-lanh" className="text-link">{t('viewAll')}<ArrowUpRight size={17}/></Link></div><div className="product-grid">{featured.map(product=><ProductCard key={product.slug} product={product}/>)}</div></div></section>
     <ContactBand/>

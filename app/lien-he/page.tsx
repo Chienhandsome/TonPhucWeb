@@ -1,4 +1,4 @@
-import {ArrowUpRight, Mail, MessageCircle, Phone} from 'lucide-react';
+import {UpRightIcon as ArrowUpRight, FeedbackIcon as Mail, SmsIcon as MessageCircle, PhoneIcon as Phone} from '@/components/FlatIcons';
 import {getTranslations} from 'next-intl/server';
 import {brand,contact} from '@/lib/catalog';
 import {pageMetadata} from '@/lib/seo';

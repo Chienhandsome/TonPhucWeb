@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowUpRight, MapPin, Menu, Phone, Search, X } from 'lucide-react';
+import {UpRightIcon as ArrowUpRight, GlobeIcon as MapPin, MenuIcon as Menu, PhoneIcon as Phone, SearchIcon as Search, CollapseIcon as ChevronUp} from '@/components/FlatIcons';
 import siteInfo from '@/data/site-info.json';
 import {useSiteInfo} from './SiteInfoProvider';
 import {safeUrl} from '@/lib/cms/validation';
@@ -22,7 +22,7 @@ export default function SiteHeader() {
       <Link href="/" className="brand" onClick={() => setOpen(false)}>{brand.logo && <img src={brand.logo} alt="" width={72} height={48} />}<span><strong>TÔN PHÚC</strong><small>VẬT TƯ ĐIỆN LẠNH</small></span></Link>
       <form action="/san-pham" className="header-search" role="search"><Search size={19} /><input type="search" name="q" placeholder={t('search')} aria-label={t('searchLabel')} /><button type="submit" aria-label={t('searchLabel')}><ArrowUpRight size={20} /></button></form>
       <a className="header-phone" href={`tel:${contact.phone}`}><span className="phone-disc"><Phone size={20} /></span><span><small>{t('hotline')}</small><strong>{contact.phoneDisplay}</strong></span></a>
-      <button ref={menuButton} className="mobile-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="main-navigation" aria-label={open ? t('close') : t('menu')}>{open ? <X /> : <Menu />}</button>
+      <button ref={menuButton} className="mobile-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="main-navigation" aria-label={open ? t('close') : t('menu')}>{open ? <ChevronUp /> : <Menu />}</button>
     </div><div className="nav-border"><div className="container navigation-row">
       <nav id="main-navigation" className={`main-navigation ${open ? 'is-open' : ''}`} aria-label={t('menu')}>
         {links.map(link => <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={(link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)) ? 'active' : ''}>{link.label}</Link>)}
@@ -41,5 +41,5 @@ export function SiteFooter() {
     <div><h3>{t('products')}</h3><Link href="/gas-lanh">Gas lạnh</Link><Link href="/ong-dong-phu-kien-dong">Ống đồng & phụ kiện</Link><Link href="/block-cum-may-nen-dan-ngung">Block & máy nén</Link><Link href="/vat-tu-thiet-bi-kho-lanh-may-da-chiller">Vật tư kho lạnh</Link></div>
 </>}
     <div className="footer-contact"><h3>{t('contact')}</h3><p>{contact.address}</p><a href={`tel:${contact.phone}`} className="footer-phone">{contact.phoneDisplay}</a><a href={`mailto:${contact.email}`}>{contact.email}</a></div>
-  </div><section className="container footer-location" aria-labelledby="footer-map-heading"><div className="footer-location-copy"><span className="footer-location-icon"><MapPin size={24} strokeWidth={1.5} /></span><p className="eyebrow">{t('locationLabel')}</p><h3 id="footer-map-heading">{t('locationTitle')}</h3><p>{contact.address}</p><a href={location.directionsUrl} target="_blank" rel="noreferrer" className="footer-directions">{t('directions')}<ArrowUpRight size={16} /></a></div><div className="footer-map"><iframe src={location.embedUrl} title={t('mapTitle')} width="800" height="280" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div></section><div className="container footer-bottom"><span>{footer?.copyright||`© ${new Date().getFullYear()} ${t('copyright')}`}</span></div></footer>;
+  </div><section className="container footer-location" aria-labelledby="footer-map-heading"><div className="footer-location-copy"><span className="footer-location-icon"><MapPin size={24} /></span><p className="eyebrow">{t('locationLabel')}</p><h3 id="footer-map-heading">{t('locationTitle')}</h3><p>{contact.address}</p><a href={location.directionsUrl} target="_blank" rel="noreferrer" className="footer-directions">{t('directions')}<ArrowUpRight size={16} /></a></div><div className="footer-map"><iframe src={location.embedUrl} title={t('mapTitle')} width="800" height="280" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div></section><div className="container footer-bottom"><span>{footer?.copyright||`© ${new Date().getFullYear()} ${t('copyright')}`}</span></div></footer>;
 }

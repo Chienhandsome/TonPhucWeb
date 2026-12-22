@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowLeft, ArrowUpRight} from 'lucide-react';
+import {LeftIcon as ArrowLeft, UpRightIcon as ArrowUpRight} from '@/components/FlatIcons';
 import {getTranslations} from 'next-intl/server';
 import type {Article} from '@/lib/catalog';
 import ContentBlocks from '@/components/ContentBlocks';

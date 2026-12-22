@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Eye, EyeOff, Star, Trash2 } from "lucide-react";
+import {OkIcon as Eye, CancelIcon as EyeOff, RatingIcon as Star, FullTrashIcon as Trash2} from '@/components/FlatIcons';
 import type { CmsRecord } from "@/lib/cms/config";
 import { parseSortOrder } from "@/lib/cms/list";
 
@@ -52,7 +52,7 @@ export function RowControls({
         disabled={disabled}
         onClick={onFeatured}
       >
-        <Star aria-hidden size={22} fill={featured ? "currentColor" : "none"} />
+        <Star aria-hidden size={22} />
         {featured ? "Đang nổi bật" : "Chưa nổi bật"}
       </button>
       <label className="cms-order">

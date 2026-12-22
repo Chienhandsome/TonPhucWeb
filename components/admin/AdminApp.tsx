@@ -1,30 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Building2,
-  ChevronDown,
-  ChevronUp,
-  CornerUpRight,
-  Database,
-  ExternalLink,
-  FileText,
-  FolderTree,
-  Folders,
-  History,
-  Image as ImageIcon,
-  ImagePlus,
-  Images,
-  LayoutDashboard,
-  Newspaper,
-  Package,
-  Search,
-  Share2,
-  Tag,
-  Trash2,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react";
+import {OrganizationIcon as Building2, ExpandIcon as ChevronDown, CollapseIcon as ChevronUp, RedoIcon as CornerUpRight, DatabaseIcon as Database, ExternalIcon as ExternalLink, DocumentIcon as FileText, TreeStructureIcon as FolderTree, OpenedFolderIcon as Folders, ClockIcon as History, PictureIcon as ImageIcon, AddImageIcon as ImagePlus, StackOfPhotosIcon as Images, StatisticsIcon as LayoutDashboard, NewsIcon as Newspaper, PackageIcon as Package, SearchIcon as Search, ShareIcon as Share2, BookmarkIcon as Tag, FullTrashIcon as Trash2, BusinessmanIcon as UserRound, type FlatIcon} from '@/components/FlatIcons';
 import { useRouter, useSearchParams } from "next/navigation";
 import { cmsBrowser } from "@/lib/cms/browser";
 import { getSupabase } from "@/lib/supabase";
@@ -55,7 +32,7 @@ const extras = [
   ["nhat-ky", "Nhật ký"],
   ["tai-khoan", "Tài khoản"],
 ];
-const navIcons: Record<string, LucideIcon> = {
+const navIcons: Record<string, FlatIcon> = {
   "san-pham": Package,
   "danh-muc": FolderTree,
   "bai-viet": Newspaper,

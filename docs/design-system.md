@@ -151,7 +151,7 @@ Không áp dụng bộ cỡ chữ này cho form admin; không đổi nội dung 
 4. Kiểm tra desktop/mobile, bàn phím, trạng thái lỗi/trống/loading và đường dẫn bằng trình duyệt khi có thể.
 5. Trình bày mẫu để duyệt; ghi lại lựa chọn đã duyệt trong file này, rồi áp dụng cho các trang còn lại.
 
-Đợt UI dùng `lucide-react` cho icon và next-intl cho chữ giao diện công khai; không thêm thư viện component.
+Icon dùng bộ flat-color-icons nhiều màu, chép những icon đang dùng vào `components/FlatIcons.tsx` (thay `lucide-react` từ 20/12/2026; trên nền đậm lọc thành màu trắng). Đợt UI dùng next-intl cho chữ giao diện công khai; không thêm thư viện component.
 Chọn component theo nhu cầu thực tế của mẫu,
 không cài chồng nhiều thư viện UI để giải quyết cùng một loại component.
 

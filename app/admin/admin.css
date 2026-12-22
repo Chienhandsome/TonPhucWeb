@@ -906,3 +906,16 @@ label:focus-within > .cms-file-button {
     width: calc(100vw - 16px);
   }
 }
+
+/* Icon nhiều màu: thêm nền trắng trên mục đang chọn và thẻ tô xanh; sao chưa bật thì để xám. */
+.cms-sidebar a.active .flat-icon,
+.cms-quick a.is-main .flat-icon {
+  background: white;
+  border-radius: 6px;
+  padding: 3px;
+  flex-shrink: 0;
+}
+.cms-root .cms-featured[aria-pressed="false"] .flat-icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}

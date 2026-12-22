@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import type {Metadata} from 'next';
-import {ArrowUpRight, ChevronRight, Phone, MessageCircle} from 'lucide-react';
+import {UpRightIcon as ArrowUpRight, NextIcon as ChevronRight, PhoneIcon as Phone, SmsIcon as MessageCircle} from '@/components/FlatIcons';
 import {getTranslations} from 'next-intl/server';
 import {contact, getCatalog, getArticles} from '@/lib/catalog';
 import {publicRecord} from '@/lib/cms/public';

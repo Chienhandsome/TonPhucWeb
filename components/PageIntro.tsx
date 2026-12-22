@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ChevronRight} from 'lucide-react';
+import {NextIcon as ChevronRight} from '@/components/FlatIcons';
 import {getTranslations} from 'next-intl/server';
 
 export default async function PageIntro({eyebrow, title, description}: {eyebrow: string; title: string; description?: string}) {

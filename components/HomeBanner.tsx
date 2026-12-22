@@ -3,7 +3,7 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowUpRight} from 'lucide-react';
+import {UpRightIcon as ArrowUpRight} from '@/components/FlatIcons';
 import {useTranslations} from 'next-intl';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
