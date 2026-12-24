@@ -1,6 +1,6 @@
 # SEO và khả năng được công cụ AI tìm thấy
 
-Cập nhật: 01/11/2026. Đợt này chỉ làm nền tảng kỹ thuật, chưa chuyển nội dung đầy đủ hoặc gửi website lên dịch vụ tìm kiếm.
+Cập nhật: 24/12/2026 (tên miền chuẩn là `tonphuc.id.vn`). Đợt này chỉ làm nền tảng kỹ thuật, chưa chuyển nội dung đầy đủ hoặc gửi website lên dịch vụ tìm kiếm.
 
 ## Đã triển khai
 
@@ -24,7 +24,7 @@ Cập nhật: 01/11/2026. Đợt này chỉ làm nền tảng kỹ thuật, chư
 Các biến server trong `.env.example`:
 
 ```dotenv
-SITE_URL=https://tonphuc.com
+SITE_URL=https://tonphuc.id.vn
 SEO_ALLOW_INDEXING=false
 ```
 
@@ -36,7 +36,7 @@ Chỉ được mở index khi đồng thời:
 1. `SEO_ALLOW_INDEXING=true` được đặt rõ ràng.
 2. Ứng dụng chạy bản production, `NODE_ENV=production` (Next tự quản lý).
 3. Nếu chạy Vercel, `VERCEL_ENV=production` (Vercel tự quản lý); preview luôn noindex.
-4. SITE_URL dùng HTTPS trên tonphuc.com hoặc www.tonphuc.com.
+4. SITE_URL là đúng `https://tonphuc.id.vn`. `tonphuc.com` bị từ chối vì đang là web cũ.
 
 Trên Vercel, chỉ đặt cờ true trong môi trường Production sau khi nội dung/tên miền được duyệt;
 giữ false hoặc bỏ trống ở Preview/Development. Production build cũng được dùng để xem thử nên không bật chỉ dựa vào NODE_ENV.

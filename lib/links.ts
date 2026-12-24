@@ -1,4 +1,6 @@
 // Liên kết trong nội dung nhập từ web cũ: đổi về đường dẫn nội bộ và tách chữ để gắn link.
+/** Web cũ và web hiện tại: link tới đây là link nội bộ. */
+export const SITE_HOSTS = ['tonphuc.com', 'www.tonphuc.com', 'tonphuc.id.vn', 'www.tonphuc.id.vn'];
 export type TextLink = { text: string; href: string };
 export type Segment = { text: string; href?: string };
 
@@ -12,7 +14,7 @@ export function resolveHref(href: string, known: Set<string>): string {
     return '';
   }
   if (!['http:', 'https:'].includes(url.protocol)) return '';
-  if (!['tonphuc.com', 'www.tonphuc.com'].includes(url.hostname)) return url.href;
+  if (!SITE_HOSTS.includes(url.hostname)) return url.href;
   const path = url.pathname.replace(/\/+$/, '') || '/';
   const found = [path, `/tag${path}`].find((p) => known.has(p)); // Web cũ đặt trang tag ngay ở gốc.
   return found ? found + url.search + url.hash : '';

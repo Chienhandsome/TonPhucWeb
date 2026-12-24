@@ -14,10 +14,10 @@ function seo(env={}) {
   vm.runInNewContext(source,{exports,URL,process:{env}},{timeout:1000});
   return exports;
 }
-const production={NODE_ENV:'production',SEO_ALLOW_INDEXING:'true',SITE_URL:'https://tonphuc.com'};
+const production={NODE_ENV:'production',SEO_ALLOW_INDEXING:'true',SITE_URL:'https://tonphuc.id.vn'};
 
 test('indexing requires explicit production approval and production domain',()=>{
-  for(const env of [{},{NODE_ENV:'production'},{...production,NODE_ENV:'development'},{...production,SEO_ALLOW_INDEXING:'false'},{...production,VERCEL_ENV:'preview'},{...production,SITE_URL:'http://localhost:3000'},{...production,SITE_URL:'https://example.vercel.app'}]) {
+  for(const env of [{},{NODE_ENV:'production'},{...production,NODE_ENV:'development'},{...production,SEO_ALLOW_INDEXING:'false'},{...production,VERCEL_ENV:'preview'},{...production,SITE_URL:'http://localhost:3000'},{...production,SITE_URL:'https://example.vercel.app'},{...production,SITE_URL:'https://tonphuc.com'}]) {
     assert.equal(seo(env).isIndexingAllowed(),false,JSON.stringify(env));
   }
   assert.equal(seo(production).isIndexingAllowed(),true);
@@ -27,7 +27,7 @@ test('indexing requires explicit production approval and production domain',()=>
 test('preview metadata stays noindex while canonical/social URLs use production origin',()=>{
   const value=seo().pageMetadata({title:'Gas R32',description:'Thông tin sản phẩm.',path:'/gas-r32'});
   assert.equal(value.robots.index,false);
-  assert.equal(value.alternates.canonical,'https://tonphuc.com/gas-r32');
+  assert.equal(value.alternates.canonical,'https://tonphuc.id.vn/gas-r32');
   assert.equal(value.openGraph.url,value.alternates.canonical);
   assert.equal(value.twitter.card,'summary_large_image');
 });
@@ -35,13 +35,13 @@ test('preview metadata stays noindex while canonical/social URLs use production 
 test('pagination has its own canonical, search is noindex even in production',()=>{
   const module=seo(production);
   const page=module.catalogMetadata({title:'Sản phẩm',path:'/san-pham',count:40,page:'2'});
-  assert.equal(page.alternates.canonical,'https://tonphuc.com/san-pham?page=2');
+  assert.equal(page.alternates.canonical,'https://tonphuc.id.vn/san-pham?page=2');
   assert.equal(page.robots.index,true);
   const invalid=module.catalogMetadata({title:'Sản phẩm',path:'/san-pham',count:40,page:'999'});
-  assert.equal(invalid.alternates.canonical,'https://tonphuc.com/san-pham?page=4');
+  assert.equal(invalid.alternates.canonical,'https://tonphuc.id.vn/san-pham?page=4');
   const search=module.catalogMetadata({title:'Sản phẩm',path:'/san-pham',count:40,query:'R32',page:'2'});
   assert.equal(search.robots.index,false);
-  assert.equal(search.alternates.canonical,'https://tonphuc.com/san-pham');
+  assert.equal(search.alternates.canonical,'https://tonphuc.id.vn/san-pham');
   const empty=module.catalogMetadata({title:'Nhớt lạnh',path:'/nhot-lanh',count:0});
   assert.equal(empty.robots.index,false);
 });
@@ -57,7 +57,7 @@ test('image metadata rejects non-HTTP schemes and descriptions keep complete wor
   const module=seo();
   assert.equal(module.imageUrl('javascript:alert(1)'),undefined);
   assert.equal(module.imageUrl('data:text/html,test'),undefined);
-  assert.equal(module.imageUrl('/source/example.png'),'https://tonphuc.com/source/example.png');
+  assert.equal(module.imageUrl('/source/example.png'),'https://tonphuc.id.vn/source/example.png');
   assert.equal(module.summarize('<b>Gas</b>   R32'),'Gas R32');
   assert.ok(module.summarize('Gas lạnh Tôn Phúc. '.repeat(20)).length<=165);
 });

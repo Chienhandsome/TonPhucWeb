@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 
-const configuredUrl = new URL(process.env.SITE_URL || 'https://tonphuc.com');
+const configuredUrl = new URL(process.env.SITE_URL || 'https://tonphuc.id.vn');
 if (!['https:', 'http:'].includes(configuredUrl.protocol)) throw new Error('SITE_URL must be an HTTP(S) URL');
 export const SITE_URL = configuredUrl.origin;
 export const SITE_NAME = 'Tôn Phúc';
@@ -13,7 +13,8 @@ export function isIndexingAllowed(): boolean {
     && process.env.NODE_ENV === 'production'
     && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production')
     && configuredUrl.protocol === 'https:'
-    && ['tonphuc.com', 'www.tonphuc.com'].includes(configuredUrl.hostname);
+    // tonphuc.com còn là web cũ: canonical trỏ về đó thì Google sẽ bỏ qua web này.
+    && configuredUrl.hostname === 'tonphuc.id.vn';
 }
 
 export function absoluteUrl(path: string): string {

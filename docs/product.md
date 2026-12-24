@@ -20,6 +20,7 @@ Người dùng đã đồng ý quy trình kiểm kê → thiết kế mẫu → 
 | Ngôn ngữ | Đã chốt: chuẩn bị Việt–Anh từ đầu với next-intl, ra mắt tiếng Việt trước; bật tiếng Anh khi bản dịch được duyệt |
 | URL/SEO | Ưu tiên giữ URL cũ; mapping và 301 cho URL đổi chưa triển khai đầy đủ |
 | Supabase | Đã chọn và kết nối project TonPhucWeb |
+| Tên miền web mới | Người dùng chốt 24/12/2026: Google index web mới ở `tonphuc.id.vn`. `tonphuc.com` vẫn chạy web cũ, chưa quyết định chuyển hướng |
 | Hosting mới | Đã deploy bản duyệt trên Vercel `congchien/tonphucweb` ngày 02/11/2026, Production đầu tiên được xác nhận riêng; giữ authentication/noindex, chưa nối domain thật |
 | Lên sóng | Duyệt nội dung và preview trước khi chuyển DNS; chưa hủy hosting cũ |
 

@@ -32,7 +32,7 @@ không upload file env hoặc đưa secret/service-role lên browser:
 | `NEXT_PUBLIC_SUPABASE_URL` | URL project `kegsqaxguruwrlfndyep` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key hiện có |
 | `NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET` | `images` |
-| `SITE_URL` | `https://tonphuc.com` |
+| `SITE_URL` | `https://tonphuc.com` lúc deploy đầu; cần đổi thành `https://tonphuc.id.vn` (chốt 24/12/2026) |
 | `SEO_ALLOW_INDEXING` | `false` |
 
 Canonical vẫn dùng tên miền thật theo [SEO/AIO](seo-aio.md); noindex trên bản duyệt.

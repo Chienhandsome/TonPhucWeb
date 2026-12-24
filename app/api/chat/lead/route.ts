@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   if (data === "rate_limited") return json({ error: busy }, 429);
   if (data === "invalid") return json({ error: "Thông tin chưa hợp lệ, bạn kiểm tra lại giúp nhé." }, 400);
   // Gửi email sau khi đã trả lời khách để khách không phải chờ.
-  // Link trong email theo đúng tên miền khách đang xem (sameHost đã kiểm Origin), không lấy SITE_URL vì đó còn là web cũ.
+  // Link trong email theo đúng tên miền khách đang xem (sameHost đã kiểm Origin), không lấy SITE_URL vì khách có thể đang ở bản xem thử.
   const siteUrl = new URL(request.headers.get("origin")!).origin;
   if (secret && raw?.emails?.length) after(() => notifyLead(raw.emails, { ...lead, product }, siteUrl));
   // 'duplicate': số này vừa gửi trong 10 phút, database không lưu thêm. Form sản phẩm báo rõ để khách không tưởng đã hỏi thêm món mới.

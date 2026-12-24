@@ -11,11 +11,12 @@ import {safeUrl} from '@/lib/cms/validation';
 import RevealOnScroll from '@/components/RevealOnScroll';
 import {cmsMetadata} from '@/lib/cms/metadata';
 import {homeHeadings} from '@/lib/cms/config';
+import {SITE_HOSTS} from '@/lib/links';
 export async function generateMetadata(){return await cmsMetadata('seo','trang-chu','/')||{};}
 
 export const dynamic = 'force-dynamic';
 // Slider nhập từ web cũ lưu URL đầy đủ tonphuc.com; đổi thành đường dẫn nội bộ để nút không rời khỏi web mới.
-function internalHref(value:unknown){const raw=String(value||'').trim();if(!raw)return '/san-pham';try{const url=new URL(raw);if(['tonphuc.com','www.tonphuc.com'].includes(url.hostname))return `${url.pathname||'/'}${url.search}${url.hash}`;}catch{}return raw;}
+function internalHref(value:unknown){const raw=String(value||'').trim();if(!raw)return '/san-pham';try{const url=new URL(raw);if(SITE_HOSTS.includes(url.hostname))return `${url.pathname||'/'}${url.search}${url.hash}`;}catch{}return raw;}
 const bannerSlides = banners.map(({sourceUrl, sourcePage, ...slide}) => slide);
 
 export default async function HomePage() {

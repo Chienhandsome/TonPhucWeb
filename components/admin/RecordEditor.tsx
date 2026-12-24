@@ -537,7 +537,7 @@ export default function RecordEditor({
               ? "Chọn đúng mục để nội dung hiện đúng chỗ trên web."
               : module.fixedSlug
                 ? "Đường dẫn cố định của mục này, không sửa được."
-                : "Tự tạo từ tên ở trên, thường không cần sửa. Đây là phần cuối của địa chỉ trang, ví dụ: tonphuc.com/gas-r32."}
+                : "Tự tạo từ tên ở trên, thường không cần sửa. Đây là phần cuối của địa chỉ trang, ví dụ: tonphuc.id.vn/gas-r32."}
           </small>
         </label>
         {duplicate && (

@@ -25,6 +25,7 @@ test('chỉ bài mới tự điền ngày xuất bản lần đầu, theo giờ 
 test('link trong nội dung về đường dẫn nội bộ, bỏ link chết và link nguy hiểm',()=>{
   const known=new Set(['/','/gas-lanh']);
   assert.equal(links.resolveHref('https://tonphuc.com/gas-lanh/',known),'/gas-lanh');
+  assert.equal(links.resolveHref('https://tonphuc.id.vn/gas-lanh',known),'/gas-lanh');
   assert.equal(links.resolveHref('https://tonphuc.com/khong-con',known),'');
   assert.equal(links.resolveHref('https://tonphuc.com/gas-r22',new Set(['/tag/gas-r22'])),'/tag/gas-r22');
   assert.equal(links.resolveHref('javascript:alert(1)',known),'');
