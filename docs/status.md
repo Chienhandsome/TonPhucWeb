@@ -5,7 +5,7 @@ Cập nhật: 24/12/2026. Trạng thái tại thời điểm bàn giao, không p
 ## Tên miền chuẩn tonphuc.id.vn để Google index — 24/12/2026
 
 - Người dùng chốt index ở `tonphuc.id.vn`. Đã đổi mặc định `SITE_URL`, điều kiện bật index, ảnh chia sẻ, nhận diện link nội bộ; sửa `scripts/check-seo.mjs` cho dữ liệu CMS hiện tại.
-- Chỉ ở local: chưa commit, chưa deploy, chưa đổi biến trên Vercel. Bản đang chạy vẫn noindex.
+- Đã deploy (`fc33f1c`) và mở index trên web thật: 163/163 URL trong sitemap trả 200 và `index`; admin vẫn noindex. Xác minh Search Console bằng tệp `public/googleff184368f15f1a14.html` (giữ lâu dài, xóa là có thể mất xác minh); chưa gửi sitemap.
 - Đã kiểm: tsc, 71 test Node, build và máy chủ tạm với cờ index bật (robots, canonical, 163 URL sitemap).
 - Còn lại: `www.tonphuc.id.vn` chưa mở được (DNS trỏ máy chủ khác); `tonphuc.com` còn mở web cũ có nội dung trùng; đường gửi `chat_submit_lead` vẫn mở; chưa thử admin với tài khoản thật.
 
