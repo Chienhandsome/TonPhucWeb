@@ -45,6 +45,13 @@ export function kgOf(product: GasFacts): string {
 
 export const kgLabel = (kg: string) => `${kg} kg`;
 
+/** Tên kèm quy cách để báo cho cửa hàng; quy cách đã có trong tên thì không lặp. */
+export function productLabel(product: GasFacts): string {
+  const packaging = (product.packaging || '').trim();
+  const squeeze = (value: string) => value.toLowerCase().replace(/\s+/g, '');
+  return packaging && !squeeze(product.title).includes(squeeze(packaging)) ? `${product.title} (${packaging})` : product.title;
+}
+
 /** Câu "Ứng dụng" do người nhập viết trong nội dung sản phẩm; '' nếu không có (không bịa). */
 export function usageOf(blocks?: Block[]): string {
   for (const line of text(blocks).split('\n')) {

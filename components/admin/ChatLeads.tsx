@@ -79,7 +79,7 @@ export default function ChatLeads({ onMessage }: { onMessage: (text: string) => 
     <>
       <h1>Khách để lại thông tin</h1>
       <p>
-        Thông tin khách nhập trong chatbox (tên, số điện thoại, nhu cầu). Mỗi mục tự xóa vĩnh viễn sau 90 ngày.
+        Thông tin khách để lại trong chatbox hoặc ở trang sản phẩm (tên, số điện thoại, nhu cầu). Mỗi mục tự xóa vĩnh viễn sau 90 ngày.
       </p>
       <LeadEmails />
       <div className="cms-toolbar" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "12px 0" }}>

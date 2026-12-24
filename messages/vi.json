@@ -243,5 +243,19 @@
     "article": "Bài viết",
     "offer": "Muốn được báo giá hoặc tư vấn kỹ hơn?",
     "privacy": "Xem chính sách bảo mật"
+  },
+  "Callback": {
+    "open": "Nhờ gọi lại báo giá",
+    "hint": "Để lại số điện thoại, cửa hàng gọi lại báo giá sản phẩm này.",
+    "phone": "Số điện thoại",
+    "name": "Tên (không bắt buộc)",
+    "submit": "Gửi cho cửa hàng",
+    "sending": "Đang gửi…",
+    "note": "Thông tin chỉ dùng để tư vấn, tự xóa sau 90 ngày.",
+    "privacy": "Xem chính sách bảo mật",
+    "thanks": "Đã nhận số của bạn. Tôn Phúc sẽ gọi lại báo giá sản phẩm này. Cần gấp thì gọi {phone} nhé.",
+    "duplicate": "Số này vừa gửi yêu cầu ít phút trước và cửa hàng đã nhận. Muốn hỏi thêm sản phẩm này, bạn gọi {phone} hoặc nói thêm khi cửa hàng gọi lại nhé.",
+    "failed": "Chưa gửi được. Bạn vui lòng thử lại hoặc gọi {phone}.",
+    "preview": "Đây là bản xem trước nên không gửi được."
   }
 }

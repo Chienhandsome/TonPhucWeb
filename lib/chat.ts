@@ -88,9 +88,10 @@ export function normalizePhone(value: unknown): string | null {
   return /^0[0-9]{9,10}$/.test(digits) ? digits : null;
 }
 
-export function parseLeadInput(body: any) {
-  const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const message = typeof body?.message === "string" ? body.message.trim() : "";
+/** `product`: tên và quy cách do máy chủ tra từ sản phẩm có thật; khi đó khách chỉ cần nhập số điện thoại. */
+export function parseLeadInput(body: any, product = "") {
+  const name = (typeof body?.name === "string" ? body.name.trim() : "") || (product ? "Khách chưa để tên" : "");
+  const message = (typeof body?.message === "string" ? body.message.trim() : "") || (product ? `Nhờ gọi lại báo giá: ${product}`.slice(0, 1000) : "");
   const phone = normalizePhone(body?.phone);
   const path =
     typeof body?.path === "string" && body.path.startsWith("/") && body.path.length <= 200

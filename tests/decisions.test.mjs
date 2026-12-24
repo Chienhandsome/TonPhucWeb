@@ -49,8 +49,8 @@ test('chat dài không vượt dung lượng và vẫn giữ giới hạn 10 câ
   assert.equal(chat.parseChatInput(chat.chatPayload(talk(11))).ok,false);
 });
 test('email báo khách và danh sách nhận tin',()=>{
-  const m=mail.leadEmail({name:'An\r\nBcc: x@y.z',phone:'0903863797',message:'Cần R32',path:'/gas-lanh'},'https://tonphuc.com',new Date('2026-12-24T01:00:00Z'));
-  assert.ok(!/[\r\n]/.test(m.subject));assert.ok(m.text.includes('https://tonphuc.com/gas-lanh'));assert.ok(m.text.includes('08:00'));
+  const m=mail.leadEmail({name:'An\r\nBcc: x@y.z',phone:'0903863797',message:'Cần R32',path:'/gas-lanh'},'https://tonphuc.id.vn',new Date('2026-12-24T01:00:00Z'));
+  assert.ok(!/[\r\n]/.test(m.subject));assert.ok(m.text.includes('https://tonphuc.id.vn/gas-lanh'));assert.ok(m.text.includes('08:00'));
   assert.deepEqual(plain(mail.parseEmails('A@b.vn, a@b.vn;\nc@d.com sai@ <x>@y.z')),{emails:['a@b.vn','c@d.com'],invalid:['sai@','<x>@y.z']});
 });
 test('thống kê chỉ nhận đường dẫn công khai, bỏ bot',()=>{
@@ -58,4 +58,19 @@ test('thống kê chỉ nhận đường dẫn công khai, bỏ bot',()=>{
   assert.deepEqual(plain(stats.parseHit({kind:'view',path:'/gas-lanh/'},ua)),{kind:'view',path:'/gas-lanh'});
   for(const body of [null,{kind:'x',path:'/'},{kind:'view',path:'/admin/san-pham'},{kind:'view',path:'http://a'},{kind:'view',path:'/a?sdt=09'}])assert.equal(stats.parseHit(body,ua),null);
   assert.equal(stats.parseHit({kind:'view',path:'/'},'Googlebot/2.1'),null);
+});
+test('nhờ gọi lại ở trang sản phẩm: chỉ cần số điện thoại, tên sản phẩm do máy chủ tra',()=>{
+  const gas=load('gas');
+  assert.equal(gas.productLabel({title:'Gas R32 Bình 9 Kg',packaging:'Bình 9kg'}),'Gas R32 Bình 9 Kg');
+  assert.equal(gas.productLabel({title:'Gas R32',packaging:'9 kg'}),'Gas R32 (9 kg)');
+  const lead=chat.parseLeadInput({phone:'+84 903 863 797',name:' '},'Gas R32 (9 kg)');
+  assert.equal(lead.ok,true);assert.equal(lead.name,'Khách chưa để tên');assert.equal(lead.message,'Nhờ gọi lại báo giá: Gas R32 (9 kg)');
+  assert.equal(chat.parseLeadInput({phone:'123'},'Gas R32').ok,false);
+  assert.equal(chat.parseLeadInput({phone:'0903863797',product:'khong-co'}).ok,false,'sản phẩm không có thật thì vẫn đòi tên và nội dung');
+});
+test('email khách có nút gọi, Zalo, quản trị và không chèn được HTML',()=>{
+  const m=mail.leadEmail({name:'<img src=x onerror=1>',phone:'0903863797',message:'a</strong><a href="http://evil">',path:'/gas-r32',product:'Gas "R32" '+'x'.repeat(90)},'https://tonphuc.id.vn');
+  for(const href of ['tel:0903863797','https://zalo.me/0903863797','https://tonphuc.id.vn/admin/khach-de-lai','https://tonphuc.id.vn/gas-r32'])assert.ok(m.html.includes(`href="${href}"`),href);
+  assert.ok(!m.html.includes('<img')&&!m.html.includes('href="http://evil'));
+  assert.ok(m.subject.startsWith('Khách hỏi giá: Gas "R32"')&&m.subject.endsWith('- 0903863797')&&m.subject.length<110);
 });

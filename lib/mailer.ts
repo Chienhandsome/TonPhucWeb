@@ -6,7 +6,7 @@ export function mailerReady() {
   return !!(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
 }
 
-async function send(to: string[], subject: string, text: string) {
+async function send(to: string[], subject: string, text: string, html?: string) {
   const user = process.env.SMTP_USER!.trim();
   const port = Number(process.env.SMTP_PORT) || 465;
   const transport = nodemailer.createTransport({
@@ -20,15 +20,15 @@ async function send(to: string[], subject: string, text: string) {
     greetingTimeout: 8000,
     socketTimeout: 10000,
   });
-  await transport.sendMail({ from: { name: "Website Tôn Phúc", address: user }, to, subject, text });
+  await transport.sendMail({ from: { name: "Website Tôn Phúc", address: user }, to, subject, text, html });
 }
 
 /** Báo cửa hàng có khách mới. Lỗi email không được làm hỏng việc lưu thông tin khách. */
-export async function notifyLead(to: string[], lead: LeadMail) {
+export async function notifyLead(to: string[], lead: LeadMail, siteUrl: string) {
   if (!to.length || !mailerReady()) return;
-  const { subject, text } = leadEmail(lead);
+  const { subject, text, html } = leadEmail(lead, siteUrl);
   try {
-    await send(to, subject, text);
+    await send(to, subject, text, html);
   } catch (error: any) {
     // Không ghi tên/số điện thoại khách vào log.
     console.error("[lead-email] không gửi được:", error?.code || error?.name);

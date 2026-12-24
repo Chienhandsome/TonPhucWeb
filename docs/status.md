@@ -1,6 +1,14 @@
 # Trạng thái và bàn giao
 
-Cập nhật: 23/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
+Cập nhật: 24/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
+
+## Nhờ gọi lại báo giá và email bấm được — 24/12/2026
+
+- Bản 23/12 đã lên Vercel (`main`), migration `20261223230000` và khóa máy chủ đã chạy; người dùng đã thử: khách hiện trong admin và email tới nơi.
+- Trang sản phẩm có nút "Nhờ gọi lại báo giá" (`components/CallbackForm.tsx`): chỉ bắt buộc số điện thoại. Máy chủ tra tên và quy cách theo slug, không tin tên do trình duyệt gửi. Dùng chung `/api/chat/lead`, giới hạn và database cũ. Cùng một số gửi lại trong 10 phút thì database không lưu thêm; form báo rõ điều này.
+- Email báo khách: tiêu đề có tên sản phẩm; nút Gọi khách, Nhắn Zalo khách, Mở trang quản trị. Link theo tên miền khách đang xem (trước đó trỏ nhầm về `tonphuc.com`, còn là web cũ).
+- Chưa làm: trạng thái chi tiết và ghi chú cho từng khách, hẹn giờ gọi lại (cần thêm migration).
+- Đường gửi cũ `chat_submit_lead` lúc 24/12 vẫn mở cho khách; cần chạy lại `docs/operations/chat-lead-lock.sql` và kiểm lại.
 
 ## Làm các quyết định 23/12, sửa lỗi rà soát, animation — 23/12/2026
 
