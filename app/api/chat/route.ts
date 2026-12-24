@@ -12,7 +12,7 @@ const json = (body: object, status = 200) => NextResponse.json(body, { status, h
 export async function POST(request: Request) {
   if (!sameHost(request)) return json({ error: "Yêu cầu không hợp lệ." }, 403);
   const length = Number(request.headers.get("content-length") || 0);
-  if (length > 8000) return json({ error: "Yêu cầu quá lớn." }, 413);
+  if (length > 16000) return json({ error: "Yêu cầu quá lớn." }, 413);
   const body = await request.json().catch(() => null);
   const input = parseChatInput(body);
   if ("error" in input) return json({ error: input.error }, 400);

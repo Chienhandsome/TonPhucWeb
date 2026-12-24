@@ -12,3 +12,6 @@ out/
 .env*
 
 supabase/.temp/
+
+# Bản sao lưu dữ liệu và ảnh, không đưa lên Git
+artifacts/backup-*/

@@ -42,39 +42,6 @@ export default function CmsContent({
         />
       )}
       {d.excerpt && <p className="article-excerpt">{d.excerpt}</p>}
-      {r.kind === "product" && (
-        <>
-          <p className="detail-phone">
-            {d.price !== null && d.price !== undefined && d.price !== ""
-              ? `${Number(d.price).toLocaleString("vi-VN")} ₫`
-              : "Liên hệ tư vấn"}
-          </p>
-          <p>
-            {(
-              {
-                available: "Còn hàng",
-                unavailable: "Hết hàng",
-                contact: "Liên hệ",
-              } as Record<string, string>
-            )[d.stock_status] || "Liên hệ"}
-          </p>
-          {["sku", "brand", "origin"].map(
-            (key) =>
-              d[key] && (
-                <p key={key}>
-                  {
-                    {
-                      sku: "Mã sản phẩm",
-                      brand: "Thương hiệu",
-                      origin: "Xuất xứ",
-                    }[key]
-                  }
-                  : {d[key]}
-                </p>
-              ),
-          )}
-        </>
-      )}
       <ContentBlocks blocks={d.blocks || []} />
       {[
         ["functions", "Chức năng"],

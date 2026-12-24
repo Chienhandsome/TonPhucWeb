@@ -1,19 +1,22 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {OrganizationIcon as Building2, ExpandIcon as ChevronDown, CollapseIcon as ChevronUp, RedoIcon as CornerUpRight, DatabaseIcon as Database, ExternalIcon as ExternalLink, DocumentIcon as FileText, TreeStructureIcon as FolderTree, OpenedFolderIcon as Folders, ClockIcon as History, PictureIcon as ImageIcon, AddImageIcon as ImagePlus, StackOfPhotosIcon as Images, StatisticsIcon as LayoutDashboard, NewsIcon as Newspaper, PackageIcon as Package, SearchIcon as Search, ShareIcon as Share2, SupportIcon as Support, BookmarkIcon as Tag, FullTrashIcon as Trash2, BusinessmanIcon as UserRound, type FlatIcon} from '@/components/FlatIcons';
+import {OrganizationIcon as Building2, ExpandIcon as ChevronDown, CollapseIcon as ChevronUp, RedoIcon as CornerUpRight, DatabaseIcon as Database, ExternalIcon as ExternalLink, GlobeIcon as Globe, DocumentIcon as FileText, TreeStructureIcon as FolderTree, OpenedFolderIcon as Folders, ClockIcon as History, PictureIcon as ImageIcon, AddImageIcon as ImagePlus, StackOfPhotosIcon as Images, StatisticsIcon as LayoutDashboard, NewsIcon as Newspaper, PackageIcon as Package, SearchIcon as Search, ShareIcon as Share2, SupportIcon as Support, BookmarkIcon as Tag, FullTrashIcon as Trash2, BusinessmanIcon as UserRound, type FlatIcon} from '@/components/FlatIcons';
 import { useRouter, useSearchParams } from "next/navigation";
 import { cmsBrowser } from "@/lib/cms/browser";
 import { getSupabase } from "@/lib/supabase";
 import {
   CmsRecord,
   modules,
+  hasDescription,
   normalize,
   recordWarnings,
+  withPublishDate,
 } from "@/lib/cms/config";
 import RecordEditor from "./RecordEditor";
 import MediaLibrary from "./MediaLibrary";
 import ChatLeads from "./ChatLeads";
+import SiteStatsReport from "./SiteStatsReport";
 import { BulkBar, RowControls, RowPick } from "./ListActions";
 import {
   batchReport,
@@ -30,6 +33,7 @@ const extras = [
   ["thu-vien", "Thư viện ảnh"],
   ["thung-rac", "Thùng rác"],
   ["khach-de-lai", "Khách để lại thông tin"],
+  ["thong-ke", "Lượt truy cập"],
   ["du-lieu", "Sao lưu và nhập dữ liệu"],
   ["nhat-ky", "Nhật ký"],
   ["tai-khoan", "Tài khoản"],
@@ -50,6 +54,7 @@ const navIcons: Record<string, FlatIcon> = {
   seo: Search,
   "chuyen-huong": CornerUpRight,
   "khach-de-lai": Support,
+  "thong-ke": Globe,
   "du-lieu": Database,
   "nhat-ky": History,
   "tai-khoan": UserRound,
@@ -63,6 +68,18 @@ const noTrashKinds = [
   "company",
   "slider_settings",
 ];
+// Bộ lọc "Cần bổ sung"; các ô ở Tổng quan mở thẳng danh sách đã lọc.
+const needs: Record<string, [string, (r: CmsRecord) => boolean]> = {
+  image: ["Chưa có ảnh", (r) => !r.data.image],
+  description: [
+    "Chưa có mô tả (khách chưa thấy)",
+    (r) => r.kind === "product" && !hasDescription(r.data),
+  ],
+  seo: [
+    "Thiếu tiêu đề hoặc mô tả SEO",
+    (r) => !r.data.seo_title || !r.data.seo_description,
+  ],
+};
 const settingExtras = ["nhat-ky", "tai-khoan"];
 const isSettingSection = (section: string) =>
   settingExtras.includes(section) ||
@@ -88,6 +105,9 @@ function AdminWorkspace({
     [busy, setBusy] = useState(false),
     [query, setQuery] = useState(""),
     [status, setStatus] = useState(""),
+    [need, setNeed] = useState(""),
+    [newLeads, setNewLeads] = useState<number | null>(null),
+    [actors, setActors] = useState<Record<string, string>>({}),
     [category, setCategory] = useState(""),
     [secondary, setSecondary] = useState(""),
     [featured, setFeatured] = useState(false),
@@ -110,7 +130,7 @@ function AdminWorkspace({
   const savingRef = useRef(new Set<string>()),
     bulkRef = useRef(false),
     loadSeq = useRef(0),
-    latestLoad = useRef<Promise<void>>();
+    latestLoad = useRef<Promise<void> | undefined>(undefined);
   const fetchRecords = useCallback(async () => {
     const sb = cmsBrowser();
     const all: CmsRecord[] = [];
@@ -119,6 +139,7 @@ function AdminWorkspace({
         .from("cms_records")
         .select("*")
         .order("updated_at", { ascending: false })
+        .order("id")
         .range(from, from + 499);
       if (error) throw error;
       all.push(...data);
@@ -129,6 +150,9 @@ function AdminWorkspace({
   // Nhiều dòng có thể lưu cùng lúc: chỉ nhận kết quả của lần tải mới nhất.
   const load = useCallback((): Promise<void> => {
     const seq = ++loadSeq.current;
+    // Lần đầu là mở trang; các lần sau là vừa lưu xong, báo web bỏ bản lưu tạm để khách thấy ngay.
+    // Lỗi thì không sao: trang công khai tự cập nhật sau khoảng một phút.
+    if (seq > 1) fetch("/api/admin/revalidate", { method: "POST" }).catch(() => {});
     const run: Promise<void> = fetchRecords().then((all) => {
       if (seq !== loadSeq.current) return latestLoad.current;
       setRecords(all);
@@ -192,7 +216,9 @@ function AdminWorkspace({
     setEditing(null);
     setPage(1);
     setQuery("");
-    setStatus("");
+    const search = new URLSearchParams(window.location.search);
+    setStatus(search.get("status") || "");
+    setNeed(search.get("need") || "");
     setCategory("");
     setSecondary("");
     setSelected([]);
@@ -205,6 +231,15 @@ function AdminWorkspace({
       ?.querySelector(".active")
       ?.scrollIntoView({ block: "nearest" });
   }, [section, user, settingsOpen, menu]);
+  useEffect(() => {
+    if (!user || section !== "tong-quan") return;
+    // Chưa có bảng khách hoặc lỗi mạng thì chỉ ẩn ô này, không chặn trang Tổng quan.
+    cmsBrowser()
+      .from("chat_leads")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "new")
+      .then(({ count, error }) => setNewLeads(error ? null : count || 0));
+  }, [user, section]);
   // Mỗi địa chỉ ?new / ?edit chỉ mở form một lần: danh sách tải lại sau khi lưu
   // không được mở lại form khi địa chỉ chưa kịp đổi.
   const openedFrom = useRef("");
@@ -359,7 +394,11 @@ function AdminWorkspace({
                   operation,
                 })
               : await cmsBrowser().rpc("cms_save", {
-                  payload: { ...r, status: target },
+                  payload: {
+                    ...r,
+                    status: target,
+                    data: withPublishDate(r.data, r, target),
+                  },
                 });
           if (error) throw error;
         },
@@ -451,6 +490,7 @@ function AdminWorkspace({
     (r) =>
       normalize(r.title).includes(normalize(query)) &&
       (!status || r.status === status) &&
+      (!needs[need] || needs[need][1](r)) &&
       (!category ||
         r.data.category_id === category ||
         r.data.parent_id === category) &&
@@ -465,6 +505,7 @@ function AdminWorkspace({
       module.kind === "product_category" &&
       !query &&
       !status &&
+      !need &&
       !category &&
       !secondary &&
       !featured
@@ -492,7 +533,7 @@ function AdminWorkspace({
   const needsFix = active.filter((r) => recordWarnings(r).length);
   const emptyCats = active.filter(
     (r) =>
-      ["product_category", "article_category"].includes(r.kind) &&
+      r.kind === "product_category" &&
       !active.some(
         (p) =>
           p.data.category_id === r.id || p.data.secondary_category_id === r.id,
@@ -502,7 +543,6 @@ function AdminWorkspace({
     "product",
     "product_category",
     "article",
-    "article_category",
     "tag",
     "page",
     "slider",
@@ -525,20 +565,56 @@ function AdminWorkspace({
   const moduleLink = (m: (typeof modules)[number]) => navLink(m.route, m.label);
   const extraLink = ([path, label]: string[]) => navLink(path, label);
   const count = (kind: string) => active.filter((r) => r.kind === kind).length;
+  const tally = (kind: string, test: (r: CmsRecord) => boolean) =>
+    active.filter((r) => r.kind === kind && test(r)).length;
+  const isDraft = (r: CmsRecord) => r.status === "draft";
   const attention = [
+    ...(newLeads === null
+      ? []
+      : [
+          {
+            label: "Khách chưa liên hệ",
+            href: "/admin/khach-de-lai",
+            value: newLeads,
+            badge: "Cần gọi lại",
+          },
+        ]),
     {
-      label: "Mục chưa đăng (bản nháp)",
-      href: "/admin/bai-viet",
-      value: active.filter((r) => r.status === "draft").length,
+      label: "Sản phẩm chưa có mô tả, khách chưa thấy",
+      href: "/admin/san-pham?need=description",
+      value: tally("product", needs.description[1]),
     },
     {
-      label: "Sản phẩm, bài viết chưa có ảnh",
-      href: "/admin/san-pham",
-      value: active.filter(
-        (r) => ["product", "article"].includes(r.kind) && !r.data.image,
-      ).length,
+      label: "Sản phẩm bản nháp",
+      href: "/admin/san-pham?status=draft",
+      value: tally("product", isDraft),
     },
-  ];
+    {
+      label: "Bài viết bản nháp",
+      href: "/admin/bai-viet?status=draft",
+      value: tally("article", isDraft),
+    },
+    {
+      label: "Sản phẩm chưa có ảnh",
+      href: "/admin/san-pham?need=image",
+      value: tally("product", needs.image[1]),
+    },
+    {
+      label: "Bài viết chưa có ảnh",
+      href: "/admin/bai-viet?need=image",
+      value: tally("article", needs.image[1]),
+    },
+    {
+      label: "Sản phẩm thiếu tiêu đề hoặc mô tả SEO",
+      href: "/admin/san-pham?need=seo",
+      value: tally("product", needs.seo[1]),
+    },
+    {
+      label: "Bài viết thiếu tiêu đề hoặc mô tả SEO",
+      href: "/admin/bai-viet?need=seo",
+      value: tally("article", needs.seo[1]),
+    },
+  ] as { label: string; href: string; value: number; badge?: string }[];
   return (
     <div className="cms-root">
       <header className="cms-header">
@@ -591,7 +667,7 @@ function AdminWorkspace({
               .map(moduleLink)}
             {extras
               .filter(([path]) =>
-                ["thu-vien", "thung-rac", "khach-de-lai", "du-lieu"].includes(path),
+                ["thu-vien", "thung-rac", "khach-de-lai", "thong-ke", "du-lieu"].includes(path),
               )
               .map(extraLink)}
           </div>
@@ -676,7 +752,7 @@ function AdminWorkspace({
                     <strong>{a.value}</strong>
                     {a.label}
                     {a.value > 0 && (
-                      <span className="cms-badge">Cần bổ sung</span>
+                      <span className="cms-badge">{a.badge || "Cần bổ sung"}</span>
                     )}
                   </Link>
                 ))}
@@ -733,15 +809,13 @@ function AdminWorkspace({
                 )}
                 </section>
               </div>
-              <p className="cms-note">
-                Các con số chỉ tính nội dung đã nhập vào trang quản trị mới,
-                chưa gồm nội dung đang có trên web cũ.
-              </p>
             </>
           ) : section === "thu-vien" ? (
             <MediaLibrary />
           ) : section === "khach-de-lai" ? (
             <ChatLeads onMessage={setMessage} />
+          ) : section === "thong-ke" ? (
+            <SiteStatsReport />
           ) : section === "du-lieu" ? (
             <DataTools records={records} onDone={load} />
           ) : section === "tai-khoan" ? (
@@ -762,6 +836,9 @@ function AdminWorkspace({
                       .limit(200);
                     if (error) throw error;
                     setAudit(data || []);
+                    // Chưa chạy cập nhật database thì vẫn xem được nhật ký, chỉ thiếu email.
+                    const names = await cmsBrowser().rpc("cms_actor_emails");
+                    if (!names.error) setActors(names.data || {});
                   })
                 }
               >
@@ -775,7 +852,13 @@ function AdminWorkspace({
                       {a.action} ·{" "}
                       {new Date(a.created_at).toLocaleString("vi-VN")}
                     </p>
-                    <small>Tài khoản: {a.actor || "Tác vụ hệ thống"}</small>
+                    <small>
+                      Tài khoản:{" "}
+                      {!a.actor
+                        ? "Tác vụ hệ thống"
+                        : actors[a.actor] ||
+                          (a.actor === user.id ? user.email : a.actor)}
+                    </small>
                   </article>
                 ))}
               </div>
@@ -786,9 +869,10 @@ function AdminWorkspace({
               module={module}
               record={editing}
               records={records}
-              onDone={() => {
+              onDone={(note) => {
                 setEditing(null);
                 router.replace(`/admin/${section}`);
+                if (note) setMessage(note);
                 load().catch((e) => setMessage(e.message));
               }}
             />
@@ -891,6 +975,30 @@ function AdminWorkspace({
                 </label>
                 {["product", "article"].includes(module?.kind) && (
                   <label>
+                    Cần bổ sung
+                    <select
+                      value={need}
+                      onChange={(e) => {
+                        setNeed(e.target.value);
+                        goToPage(1);
+                      }}
+                    >
+                      <option value="">Tất cả</option>
+                      {Object.entries(needs)
+                        .filter(
+                          ([key]) =>
+                            key !== "description" || module.kind === "product",
+                        )
+                        .map(([key, [label]]) => (
+                          <option key={key} value={key}>
+                            {label}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
+                {module?.kind === "product" && (
+                  <label>
                     Danh mục
                     <select
                       value={category}
@@ -904,10 +1012,7 @@ function AdminWorkspace({
                       {active
                         .filter(
                           (r) =>
-                            r.kind ===
-                              (module.kind === "product"
-                                ? "product_category"
-                                : "article_category") && !r.data.parent_id,
+                            r.kind === "product_category" && !r.data.parent_id,
                         )
                         .map((r) => (
                           <option key={r.id} value={r.id}>
@@ -1089,23 +1194,32 @@ function AdminWorkspace({
                             <button
                               disabled={locked}
                               onClick={() =>
-                                saveRecord(r, {
-                                  status:
-                                    r.status === "published"
-                                      ? "hidden"
-                                      : "published",
-                                })
+                                saveRecord(
+                                  r,
+                                  r.status === "published"
+                                    ? { status: "hidden" }
+                                    : {
+                                        status: "published",
+                                        data: withPublishDate(
+                                          r.data,
+                                          r,
+                                          "published",
+                                        ),
+                                      },
+                                )
                               }
                             >
                               {r.status === "published" ? "Ẩn" : "Hiện"}
                             </button>
-                            <button
-                              className="cms-danger"
-                              disabled={locked}
-                              onClick={() => trash(r, "trash")}
-                            >
-                              Thùng rác
-                            </button>
+                            {!noTrashKinds.includes(r.kind) && (
+                              <button
+                                className="cms-danger"
+                                disabled={locked}
+                                onClick={() => trash(r, "trash")}
+                              >
+                                Thùng rác
+                              </button>
+                            )}
                             {["product_category", "article_category"].includes(
                               r.kind,
                             ) && (

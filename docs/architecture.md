@@ -142,3 +142,13 @@ Bản xem trước chạy dev trên cổng 3000. Có thể kiểm tra production
 - Giao diện `components/chat/ChatWidget.tsx` (gắn trong `PublicChrome`, ẩn ở `/admin`). Logic thuần ở `lib/chat.ts` (kiểm đầu vào, chọn dữ liệu liên quan, kiểm đầu ra), gọi Gemini ở `lib/ai/chat.ts` (dùng `generate` của `lib/ai/draft.ts`), chặn tần suất ở `lib/chat-guard.ts`.
 - `POST /api/chat` và `POST /api/chat/lead` kiểm Origin cùng host, không có phiên đăng nhập. Khách không có quyền đọc/ghi trực tiếp `chat_leads`, `chat_rate`; chỉ gọi hàm `chat_rate_hit`, `chat_submit_lead`. Admin đọc/cập nhật/xóa lead qua RLS (`cms_is_admin()`) và `chat_leads_purge_expired()`.
 - Lead lưu 90 ngày (`expires_at`), xóa bằng nút trong admin; chưa có job tự động.
+
+## Email khách mới, thống kê và cache — 23/12/2026
+
+- Website gọi `chat_lead_create` và `site_stat_hit` kèm `CHAT_SERVER_SECRET`; database chỉ giữ SHA-256 của khóa (`chat_server`). Khách có publishable key vẫn không gọi được hai hàm này. Không dùng service-role key.
+- Email nhận tin ở `chat_settings` (chỉ admin đọc/sửa), không đặt trong `cms_records` vì bản ghi đang hiển thị ai cũng đọc được.
+- `POST /api/chat/lead` trả lời khách trước, gửi email sau (`after`); email lỗi không ảnh hưởng việc lưu. Chưa có khóa thì dùng `chat_submit_lead` cũ, không gửi email.
+- `site_stats` chỉ là số đếm theo ngày, loại, đường dẫn; không IP, không cookie.
+- `lib/cms/public.ts` và `lib/posts.ts` dùng `unstable_cache` 60 giây, nhãn `cms`; admin tải lại danh sách sau khi lưu thì gọi `/api/admin/revalidate`.
+- `middleware.ts` giữ bảng chuyển hướng 60 giây mỗi máy chủ, chờ database tối đa 3 giây.
+- `hasDescription` (`lib/cms/config.ts`) là quy tắc duy nhất quyết định sản phẩm có hiện hay không.

@@ -21,7 +21,7 @@ export default async function ProductCard({product}: {product: Product}) {
     </Link>
     <div className="product-card-content"><span className="product-type">{product.brand || 'TÔN PHÚC'}</span><h3><Link href={`/${product.slug}`}>{product.title}</Link></h3>
       {facts.length > 0 && <dl className="product-facts">{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
-      <Link className="product-card-bottom" href={`/${product.slug}`}><span>{product.price!==null&&product.price!==undefined?`${Number(product.price).toLocaleString('vi-VN')} ₫`:t('details')}</span><ArrowUpRight size={17} /></Link>
+      <Link className="product-card-bottom" href={`/${product.slug}`}><span>{t('details')}</span><ArrowUpRight size={17} /></Link>
       <div className="product-card-actions">
         <a className="product-action product-action-call" href={`tel:${contact.phone}`} aria-label={`Gọi ${contact.phoneDisplay} hỏi ${product.title}`}><Phone size={16} aria-hidden="true"/>Gọi</a>
         {contact.zalo && <a className="product-action product-action-zalo" href={contact.zalo} target="_blank" rel="noreferrer" aria-label={`Nhắn Zalo hỏi ${product.title}`}>Zalo</a>}

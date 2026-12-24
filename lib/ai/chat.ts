@@ -57,7 +57,8 @@ async function sources() {
       (p.packaging || kg) && `Quy cách: ${p.packaging || `Bình ${kg} kg`}`,
       p.origin && `Xuất xứ: ${p.origin}`,
       (p.usage || usageOf(p.blocks)) && `Ứng dụng: ${p.usage || usageOf(p.blocks)}`,
-      typeof p.price === "number" ? `Giá: ${p.price.toLocaleString("vi-VN")} đồng` : "Giá: Liên hệ",
+      "Giá: Liên hệ",
+      p.excerpt?.slice(0, 300),
       text(p.blocks).slice(0, 500),
     ].filter(Boolean);
     return {
@@ -65,7 +66,6 @@ async function sources() {
       title: p.title,
       url: `/${p.slug}`,
       text: parts.join(". "),
-      price: typeof p.price === "number",
     };
   });
   const articleSources = articles
@@ -88,6 +88,27 @@ export function fallbackReply(contact: { phoneDisplay: string }): ChatResult {
     offerContact: true,
     degraded: true,
   };
+}
+
+/** Hết lượt Gemini miễn phí: mời khách liên hệ trực tiếp, không báo là lỗi. */
+function quotaReply(contact: { phoneDisplay: string }): ChatResult {
+  return {
+    answer: `Trợ lý AI đã hết lượt trả lời lúc này. Bạn gọi hotline ${contact.phoneDisplay}, nhắn Zalo hoặc để lại số điện thoại, Tôn Phúc sẽ tư vấn trực tiếp cho bạn nhé.`,
+    links: [],
+    offerContact: true,
+    degraded: true,
+  };
+}
+// Vừa hết lượt thì nghỉ gọi Gemini một lúc, khách nhận lời mời liên hệ ngay thay vì chờ.
+let pausedUntil = 0;
+const PAUSE_MS = 5 * 60_000;
+function failedReply(error: any, contact: { phoneDisplay: string }) {
+  console.error("[chat] lỗi Gemini:", error?.status || error?.message);
+  if (error instanceof DraftError && error.status === 429) {
+    pausedUntil = Date.now() + PAUSE_MS;
+    return quotaReply(contact);
+  }
+  return fallbackReply(contact);
 }
 
 async function prepare(messages: ChatMessage[]) {
@@ -119,6 +140,7 @@ async function prepare(messages: ChatMessage[]) {
 }
 
 export async function answer(messages: ChatMessage[]): Promise<ChatResult> {
+  if (Date.now() < pausedUntil) return quotaReply((await getSiteInfo()).contact);
   const { contact, candidates, input } = await prepare(messages);
   try {
     let raw: string;
@@ -134,7 +156,7 @@ export async function answer(messages: ChatMessage[]): Promise<ChatResult> {
     console.error("[chat] câu trả lời bị bộ lọc chống bịa loại:", raw.slice(0, 200));
   } catch (error: any) {
     // Chỉ ghi mã lỗi vào log máy chủ; khách chỉ thấy thông báo thân thiện.
-    console.error("[chat] lỗi Gemini:", error?.status || error?.message);
+    return failedReply(error, contact);
   }
   return fallbackReply(contact);
 }
@@ -146,6 +168,10 @@ export type ChatEvent = { type: "delta"; text: string } | { type: "done"; reply:
  * do parseChatOutput quyết định. Bị chặn hoặc lỗi thì bản cuối là lời nhắn thân thiện kèm hotline.
  */
 export async function* answerStream(messages: ChatMessage[]): AsyncGenerator<ChatEvent> {
+  if (Date.now() < pausedUntil) {
+    yield { type: "done", reply: quotaReply((await getSiteInfo()).contact) };
+    return;
+  }
   const { contact, candidates, input } = await prepare(messages);
   try {
     let raw = "";
@@ -176,7 +202,8 @@ export async function* answerStream(messages: ChatMessage[]): AsyncGenerator<Cha
     }
     console.error("[chat] câu trả lời bị bộ lọc chống bịa loại:", raw.slice(0, 200));
   } catch (error: any) {
-    console.error("[chat] lỗi Gemini:", error?.status || error?.message);
+    yield { type: "done", reply: failedReply(error, contact) };
+    return;
   }
   yield { type: "done", reply: fallbackReply(contact) };
 }

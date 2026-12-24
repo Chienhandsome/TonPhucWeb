@@ -6,7 +6,7 @@ import {useTranslations} from 'next-intl';
 import {FormEvent, useEffect, useRef, useState} from 'react';
 import {PhoneIcon as Phone} from '@/components/FlatIcons';
 import {useSiteInfo} from '@/components/SiteInfoProvider';
-import {CHAT_LIMITS} from '@/lib/chat';
+import {CHAT_LIMITS, chatPayload} from '@/lib/chat';
 
 type ChatLinkItem = {title: string; url: string; kind: 'product' | 'article'};
 type Msg = {role: 'user' | 'assistant'; text: string; links?: ChatLinkItem[]; offer?: boolean; error?: boolean; streaming?: boolean};
@@ -101,7 +101,7 @@ export default function ChatWidget() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', Accept: 'text/event-stream'},
-        body: JSON.stringify({messages: next.filter((m) => !m.error).map(({role, text}) => ({role, text}))}),
+        body: JSON.stringify(chatPayload(next.filter((m) => !m.error))),
       });
       if (res.body && (res.headers.get('content-type') || '').includes('text/event-stream')) {
         await readStream(res.body, next);
@@ -259,7 +259,7 @@ export default function ChatWidget() {
             <button
               ref={buttonRef}
               type="button"
-              className="cluster-item cluster-ask"
+              className={`cluster-item cluster-ask${teaser === 0 ? ' is-hello' : ''}`}
               aria-label={t('askAria')}
               aria-expanded={open}
               aria-controls="tp-chat"
@@ -363,7 +363,7 @@ export default function ChatWidget() {
                 </>
               ) : (
                 <form onSubmit={submitLead}>
-                  <p className="chat-hint">{t('leaveHint')}</p>
+                  <p className="chat-hint">{t('leaveHint')} <Link href="/chinh-sach-bao-mat">{t('privacy')}</Link></p>
                   <label>
                     {t('name')}
                     <input value={lead.name} maxLength={80} required autoComplete="name" onChange={(e) => setLead({...lead, name: e.target.value})} />

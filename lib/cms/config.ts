@@ -85,7 +85,6 @@ export const modules: Module[] = [
           ["unavailable", "Hết hàng"],
         ],
       }),
-      f("price", "Giá bán thật (đồng), để trống nếu liên hệ", "number"),
       ...blocks,
       f("functions", "Chức năng", "blocks"),
       f("origin_content", "Xuất xứ — nội dung gốc", "blocks"),
@@ -117,14 +116,12 @@ export const modules: Module[] = [
     label: "Bài viết",
     seo: true,
     fields: [
-      f("category_id", "Chuyên mục", "select", {
-        relation: "article_category",
-      }),
       f("author", "Tác giả"),
-      f("published_at", "Ngày đăng", "date"),
+      f("published_at", "Ngày đăng", "date", {
+        help: "Bài mới để trống thì tự lấy ngày xuất bản lần đầu. Bài cũ để trống thì không hiện ngày.",
+      }),
       ...blocks,
       ...image,
-      f("tag_ids", "Tags", "tags", { relation: "tag" }),
       ...order,
     ],
   },
@@ -316,6 +313,45 @@ export function publicPath(r: Pick<CmsRecord, "kind" | "slug">) {
         ? `/tag/${r.slug}`
         : `/${r.slug}`;
 }
+const hasText = (blocks: unknown) =>
+  Array.isArray(blocks) &&
+  blocks.some(
+    (b) =>
+      b?.text?.trim?.() ||
+      b?.value?.trim?.() ||
+      b?.rows?.some?.((row: string[]) => row.some((cell) => cell?.trim())),
+  );
+/** Sản phẩm chưa có mô tả nào thì chưa hiện cho khách (quyết định 23/12/2026). */
+export function hasDescription(data: Record<string, any> = {}) {
+  return !!(
+    (typeof data.excerpt === "string" && data.excerpt.trim()) ||
+    ["blocks", "functions", "origin_content", "specs"].some((key) =>
+      hasText(data[key]),
+    )
+  );
+}
+// Bài tạo trước mốc này nhập từ web cũ, chưa biết ngày gốc nên không tự điền.
+const AUTO_DATE_FROM = Date.parse("2026-12-23T00:00:00+07:00");
+/** Bài mới tự lấy ngày xuất bản lần đầu (giờ Việt Nam). Các trường hợp khác giữ nguyên dữ liệu. */
+export function withPublishDate(
+  data: Record<string, any>,
+  record: Partial<Pick<CmsRecord, "kind" | "status" | "created_at">>,
+  nextStatus: string,
+  now = Date.now(),
+) {
+  if (
+    record.kind !== "article" ||
+    nextStatus !== "published" ||
+    record.status === "published" ||
+    data.published_at ||
+    (record.created_at && Date.parse(record.created_at) < AUTO_DATE_FROM)
+  )
+    return data;
+  return {
+    ...data,
+    published_at: new Date(now + 7 * 3600_000).toISOString().slice(0, 16),
+  };
+}
 export function publicationErrors(
   r: Pick<CmsRecord, "title" | "slug" | "kind" | "data">,
 ) {
@@ -332,8 +368,10 @@ export function recordWarnings(r: Pick<CmsRecord, "kind" | "data">) {
   const out = [];
   if (["product", "article"].includes(r.kind)) {
     if (!r.data.image) out.push("Thiếu ảnh");
-    if (!r.data.category_id) out.push("Thiếu danh mục");
-    if (!r.data.excerpt) out.push("Thiếu mô tả");
+    if (r.kind === "product" && !r.data.category_id) out.push("Thiếu danh mục");
+    if (r.kind === "product" && !hasDescription(r.data))
+      out.push("Chưa có mô tả, khách chưa thấy");
+    else if (!r.data.excerpt) out.push("Thiếu mô tả ngắn");
   }
   const len = (r.data.seo_description || "").length;
   if (len && len < 68) out.push("Mô tả SEO ngắn hơn 68 ký tự");

@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { CHAT_LIMITS, parseLeadInput } from "@/lib/chat";
 import { allowed, clientHash, sameHost } from "@/lib/chat-guard";
 import { getSupabase } from "@/lib/supabase";
 import { getSiteInfo } from "@/lib/cms/site";
+import { notifyLead } from "@/lib/mailer";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
@@ -20,17 +21,28 @@ export async function POST(request: Request) {
   if (!(await allowed("lead", hash, [[3600, CHAT_LIMITS.leadPerHour]]))) return json({ error: busy }, 429);
   const sb = getSupabase();
   if (!sb) return json({ error: busy }, 503);
-  const { data, error } = await sb.rpc("chat_submit_lead", {
+  const values = {
     p_name: lead.name,
     p_phone: lead.phone,
     p_message: lead.message,
     p_path: lead.path,
     p_hash: hash,
     p_website: lead.website,
-  });
-  if (error) return json({ error: busy }, 503);
+  };
+  const secret = process.env.CHAT_SERVER_SECRET?.trim();
+  // Có khóa máy chủ thì dùng hàm mới (chặn gửi thẳng, trả email nhận tin). Chưa cài thì vẫn lưu theo cách cũ, không gửi email.
+  const { data: raw, error } = secret
+    ? await sb.rpc("chat_lead_create", { p_secret: secret, ...values })
+    : await sb.rpc("chat_submit_lead", values);
+  if (error) {
+    console.error("[lead]", error.code);
+    return json({ error: busy }, 503);
+  }
+  const data = secret ? raw?.result : raw;
   if (data === "rate_limited") return json({ error: busy }, 429);
   if (data === "invalid") return json({ error: "Thông tin chưa hợp lệ, bạn kiểm tra lại giúp nhé." }, 400);
+  // Gửi email sau khi đã trả lời khách để khách không phải chờ.
+  if (secret && raw?.emails?.length) after(() => notifyLead(raw.emails, lead));
   // 'ok' và 'duplicate' đều báo đã nhận để khách không gửi lặp.
   return json({ ok: true });
 }

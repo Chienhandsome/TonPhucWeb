@@ -1,6 +1,20 @@
 # Trạng thái và bàn giao
 
-Cập nhật: 12/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
+Cập nhật: 23/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
+
+## Làm các quyết định 23/12, sửa lỗi rà soát, animation — 23/12/2026
+
+Chỉ ở local: **chưa commit, chưa deploy, chưa chạy migration, không ghi gì vào database thật**. Cách bật: [go-live-2026-12-23.md](operations/go-live-2026-12-23.md).
+
+- Trang công khai: ẩn 78 sản phẩm chưa có mô tả (`hasDescription`, tự hiện lại khi có mô tả) khỏi danh mục, tìm kiếm, sitemap, tag, chatbox; địa chỉ của chúng chuyển tạm 307 về nhóm hàng. Nhóm không còn sản phẩm (`thiet-bi-phu-tung-lanh-dan-dung`, `may-nen-dan-ngung`, `phu-kien-ong-dong`) ẩn khỏi menu. Bỏ hiển thị giá. Trang chi tiết hiện mô tả ngắn, mã, tình trạng kho; nhóm hàng có bài giới thiệu; tin tức phân trang 12 bài; link trong bài bấm được (link tới trang đã mất chỉ hiện chữ); mô tả ảnh (alt); hiện các ô thông tin công ty và ảnh hệ thống còn thiếu.
+- Chatbox: chat dài không còn lỗi 413; đọc cả mô tả ngắn; hết lượt Gemini thì mời gọi/Zalo/để lại số và nghỉ gọi 5 phút.
+- Admin: Enter không còn lưu nhầm bài thành nháp; nút trong thư viện ảnh không gửi form; gõ bảng không mất dấu cách; gỡ ảnh phụ gỡ cả mô tả; thư viện ảnh tính nơi dùng trong một lần; đổi đường dẫn tự tạo chuyển hướng; bộ lọc "Cần bổ sung"; ô khách chưa liên hệ; nhật ký hiện email; ngày đăng tự điền cho bài mới; bài viết bỏ tag/chuyên mục; ZIP khôi phục không còn giới hạn 500 mục.
+- Mới: email báo khách (`lib/mailer.ts`), ô email nhận tin, trang Lượt truy cập, `/api/track`, `/api/health`, `/chinh-sach-bao-mat`, workflow kiểm tra web, migration `20261223230000_lead_notify_stats.sql`.
+- Tốc độ/độ bền: nội dung CMS lưu tạm 60 giây (admin lưu xong thì làm mới ngay); chuyển hướng giữ trong bộ nhớ 60 giây, database lỗi không làm sập web; thêm `app/global-error.tsx`.
+- Thư viện: Next 14 → 15.5.31, React 18 → 19, PapaParse 5.7.2, PostCSS 8.5.35 (kèm `overrides` cho bản trong Next). `npm audit --omit=dev`: 0 lỗ hổng. Còn cảnh báo ở `cheerio` (chỉ dùng cho script nhập, không chạy trên web). Lockfile phải ghi bằng `npx npm@10 install --package-lock-only` để khớp Vercel.
+- Đã kiểm: tsc, 69 test Node, `npm run build`, `npm ci` thử với npm 10; migration và phân quyền trên Postgres tạm (PGlite, giả lập `pg_cron`); trang công khai 360px và 1440px; admin và form khách trên Supabase giả tại máy; một câu hỏi Gemini thật.
+- Chưa kiểm: gửi email thật, `pg_cron` thật, admin với tài khoản và database thật, bản deploy, điện thoại thật, hết lượt Gemini thật, khôi phục ZIP.
+- Còn trong dữ liệu: một số link cũ trong bài trỏ tới trang không còn; danh mục "Block" có mô tả giữ chỗ "Mô tả Block"/"Nội dung Block" (web không hiện đoạn này, nên sửa trong admin).
 
 ## Chatbox trả lời theo SSE — 22/12/2026
 

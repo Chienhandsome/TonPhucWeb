@@ -4,7 +4,7 @@ Làm lại UI của [tonphuc.com](https://tonphuc.com) đẹp hơn, giữ nguyê
 Website giới thiệu sản phẩm và nhận liên hệ; phạm vi hiện tại không có giỏ hàng/thanh toán.
 
 **Hiện trạng:** đã triển khai bản UI mới bằng Next.js, kết nối Supabase và chuẩn bị next-intl tiếng Việt.
-Catalog tham chiếu có 40 sản phẩm, 8 bài nguồn và ảnh thật; chưa chuyển đủ website hoặc quản trị catalog qua database.
+Nội dung quản trị trong `/admin` (Supabase); snapshot JSON chỉ là dự phòng khi CMS chưa có nội dung.
 Đã có [bản Vercel](https://tonphucweb-congchien.vercel.app) với slider 5 banner nguồn, giữ noindex; chưa chuyển DNS.
 Xem [trạng thái và việc tiếp theo](docs/status.md), [triển khai Vercel](docs/vercel-deploy.md).
 
@@ -18,6 +18,7 @@ Bắt đầu từ [AGENTS.md](AGENTS.md), rồi đọc:
 | [Kiến trúc](docs/architecture.md) | Code, routes, dữ liệu, auth/RLS và khoảng trống |
 | [Đặc tả admin](docs/admin-spec.md) / [Kế hoạch admin](docs/admin-plan.md) | Yêu cầu bản (2), thứ tự triển khai, dữ liệu/quyền và nghiệm thu |
 | [Bàn giao admin](docs/admin-implementation.md) | Code/migration thực tế, kiểm tra đã chạy, giới hạn và hướng dẫn sử dụng |
+| [Các bước bật bản 23/12/2026](docs/operations/go-live-2026-12-23.md) | Migration, khóa máy chủ, email, theo dõi |
 | [Quy chuẩn UI](docs/design-system.md) | Hướng thị giác, token, mẫu trang, component, responsive và quy trình duyệt |
 | [SEO và AIO](docs/seo-aio.md) | Metadata, schema, sitemap/robots, noindex preview và cách mở index khi phát hành |
 | [Nội dung của bản UI](docs/public-content.md) | Nguồn JSON/ảnh công khai, phạm vi đã lấy, giới hạn và cách kiểm tra |
@@ -79,7 +80,7 @@ npm run build
 ```
 
 Chọn kiểm tra theo phần thay đổi. Script Supabase cần mạng, thử ghi/upload bằng khách và mong đợi bị từ chối;
-đọc giới hạn trong tài liệu setup trước khi chạy. Chưa có unit/e2e test hoặc lint hoàn chỉnh.
+đọc giới hạn trong tài liệu setup trước khi chạy. Test Node: `node --test tests/*.test.mjs`. Chưa có e2e test hoặc lint hoàn chỉnh.
 `check-ui.mjs` cần server local đang chạy. Dev dùng `.next-dev`, build/start production dùng `.next` để tách cache.
 Mỗi cổng chỉ chạy một server; khi kiểm tra production song song với dev, dùng cổng khác như 3100 và đặt `UI_CHECK_URL` tương ứng.
 

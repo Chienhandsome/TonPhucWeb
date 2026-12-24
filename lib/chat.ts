@@ -62,9 +62,22 @@ export function parseChatInput(
   const rawLast = list[list.length - 1]?.text;
   if (typeof rawLast === "string" && rawLast.trim().length > CHAT_LIMITS.question)
     return { ok: false, error: `Câu hỏi tối đa ${CHAT_LIMITS.question} ký tự, bạn hãy rút gọn giúp nhé.` };
-  if (list.filter((m: any) => m?.role === "user").length > CHAT_LIMITS.userTurns)
+  // Trình duyệt chỉ gửi vài tin gần nhất, kèm `turns` là số câu khách đã hỏi trong phiên.
+  const turns = Math.max(Number(body?.turns) || 0, list.filter((m: any) => m?.role === "user").length);
+  if (turns > CHAT_LIMITS.userTurns)
     return { ok: false, error: "Phiên chat này đã đạt giới hạn câu hỏi. Bạn gọi hotline hoặc để lại số điện thoại để được tư vấn tiếp nhé." };
   return { ok: true, messages };
+}
+
+/** Phần trình duyệt gửi lên: vài tin gần nhất đã cắt ngắn, để chat dài không vượt giới hạn dung lượng. */
+export function chatPayload(messages: ChatMessage[]) {
+  return {
+    turns: messages.filter((m) => m.role === "user").length,
+    messages: messages.slice(-(CHAT_LIMITS.history + 1)).map(({ role, text }) => ({
+      role,
+      text: text.slice(0, role === "user" ? CHAT_LIMITS.question : CHAT_LIMITS.historyChars),
+    })),
+  };
 }
 
 /** Số điện thoại Việt Nam: 10–11 số, bắt đầu bằng 0 (nhận cả +84). Trả null nếu sai. */
@@ -160,7 +173,7 @@ const CLAIMS = [
 ];
 
 const missingDiacritics = (text: string) => {
-  const words = text.normalize("NFC").match(new RegExp("[\\p{L}]{3,}", "gu")) || [];
+  const words = (text.normalize("NFC").match(new RegExp("[\\p{L}]{3,}", "gu")) || []) as string[];
   if (words.length < 8) return false;
   const marked = words.filter((w) => /[\u0300-\u036f]|đ/i.test(w.normalize("NFD")));
   return marked.length / words.length < 0.2;

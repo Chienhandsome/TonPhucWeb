@@ -20,9 +20,11 @@ type BannerSlide = {
   buttonLabel?:string;
 };
 
-export default function HomeBanner({slides,delay=6000,autoplayEnabled=true}: {slides: BannerSlide[];delay?:number;autoplayEnabled?:boolean}) {
+export default function HomeBanner({slides,delay=6000,autoplayEnabled=true,background=''}: {background?:string;slides: BannerSlide[];delay?:number;autoplayEnabled?:boolean}) {
   const t = useTranslations('Banner');
   const [selected, setSelected] = useState(0);
+  // Slide đầu hiện ngay; chỉ các lần đổi slide sau mới có hiệu ứng chữ.
+  const [moved, setMoved] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const plugins = useMemo(() => [
@@ -38,6 +40,7 @@ export default function HomeBanner({slides,delay=6000,autoplayEnabled=true}: {sl
     const autoplay = api.plugins().autoplay;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
+      if (api.selectedScrollSnap() !== api.previousScrollSnap()) setMoved(true);
       setSelected(api.selectedScrollSnap());
       syncFocus();
     };
@@ -90,7 +93,7 @@ export default function HomeBanner({slides,delay=6000,autoplayEnabled=true}: {sl
   };
 
   if (!slides.length) return null;
-  return <section className="home-banner" aria-label={t('label')} aria-roledescription={t('carousel')}
+  return <section className={`home-banner${moved ? ' has-moved' : ''}`} style={background ? {backgroundImage: `url("${background}")`, backgroundSize: 'cover', backgroundPosition: 'center'} : undefined} aria-label={t('label')} aria-roledescription={t('carousel')}
     onFocusCapture={() => api?.plugins().autoplay.stop()}
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) resume(event.currentTarget); }}
     onMouseLeave={event => resume(event.currentTarget)}
@@ -104,7 +107,7 @@ export default function HomeBanner({slides,delay=6000,autoplayEnabled=true}: {sl
     <div className="container banner-shell">
       <div className="banner-viewport" ref={viewportRef} id="home-banner-slides" tabIndex={-1}>
         <div className="banner-track">
-          {slides.map((slide, index) => <div className="banner-slide" key={slide.id} role="group"
+          {slides.map((slide, index) => <div className={`banner-slide${index === selected ? ' is-active' : ''}`} key={slide.id} role="group"
             aria-roledescription={t('slide')} aria-label={t('position', {current: index + 1, total: slides.length})}
             aria-hidden={index !== selected}>
             <Link href={slide.href} className="banner-image-link" tabIndex={index === selected ? 0 : -1}

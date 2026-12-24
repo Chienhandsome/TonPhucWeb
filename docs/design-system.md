@@ -109,13 +109,16 @@ Trình tự section và lựa chọn sản phẩm tiêu biểu được điều 
 Desktop 54px, mobile 48px, có nhãn trợ năng, tooltip khi hover/focus và khoảng cách safe-area.
 Không có rung/nhấp nháy tự động; hover nhấc nhẹ và tắt chuyển động khi người dùng chọn giảm chuyển động.
 
-### Animation trang chủ — mới đề xuất, chưa triển khai
+### Animation — đã triển khai ở local 23/12/2026
 
-- Hero: chữ/CTA xuất hiện nhẹ từ dưới lên khoảng 12px trong 400–500ms, chỉ một lần khi mở trang.
-- Các section: fade/slide nhẹ khi vào viewport; card xuất hiện lần lượt lệch khoảng 50–70ms, chỉ một lần.
-- Giữ hover hiện có trên ảnh/card; có thể tinh chỉnh shadow và mũi tên, không cần chuyển động liên tục.
-- Dùng CSS và IntersectionObserver nếu triển khai; giữ nội dung truy cập được khi JS không chạy,
-  hỗ trợ prefers-reduced-motion và không làm chậm ảnh hero. Chưa cần cài thư viện animation.
+Toàn bộ nằm trong `app/motion.css`; không dùng thư viện animation. `globals.css` tắt hết khi khách chọn giảm chuyển động.
+
+- Trang chủ: khối có `data-reveal` và từng thẻ trong `data-reveal-group` hiện dần, trượt 12px, lệch 60ms, một lần
+  (`RevealOnScroll`). Chỉ khối nằm dưới màn hình mới bị ẩn trước, và chỉ sau khi JS chạy.
+- Banner: slide đầu hiện ngay; từ lần chuyển sau, chữ và nút trượt lên 0,4 giây.
+- Thẻ nhấc nhẹ khi rê chuột, nút lún nhẹ khi chạm; menu điện thoại và khung chat trượt mở 0,2 giây.
+- Bé Ga Lạnh vẫy một lần khi bong bóng mời đầu tiên hiện. Không rung/nhấp nháy liên tục, không parallax;
+  không thêm hiệu ứng xuất hiện ở trang danh mục và tìm kiếm.
 
 - Thiết kế từ màn hình hẹp, kiểm tra ít nhất tại 360, 768 và 1440px; đây là kích thước QA mẫu, không ép số cột cố định.
 - Không để toàn trang cuộn ngang; bảng thông số rộng có vùng cuộn riêng và dấu hiệu dễ nhận biết.

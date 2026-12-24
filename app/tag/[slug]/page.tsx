@@ -1,6 +1,21 @@
 import {notFound} from 'next/navigation';
-import {publicRecord,publicRecords} from '@/lib/cms/public';
+import {getTranslations} from 'next-intl/server';
+import {publicRecord, publicRecords} from '@/lib/cms/public';
 import {cmsMetadata} from '@/lib/cms/metadata';
-import Link from 'next/link';
-export async function generateMetadata({params}:{params:{slug:string}}){return await cmsMetadata('tag',params.slug,`/tag/${params.slug}`)||{robots:{index:false}};}
-export default async function Tag({params}:{params:{slug:string}}){const tag=await publicRecord('tag',params.slug);if(!tag)notFound();const records=(await publicRecords()).filter(r=>r.kind==='product'&&(r.data.tag_ids||[]).includes(tag.id));return <section className="container section"><h1>{tag.title}</h1>{records.map(r=><p key={r.id}><Link href={`/${r.slug}`}>{r.title}</Link></p>)}{!records.length&&<p>Chưa có sản phẩm.</p>}</section>;}
+import {getCatalog} from '@/lib/catalog';
+import PageIntro from '@/components/PageIntro';
+import ProductCard from '@/components/ProductCard';
+type Props = {params: Promise<{slug: string}>};
+export async function generateMetadata({params}: Props) {
+  const {slug} = await params;
+  return await cmsMetadata('tag', slug, `/tag/${slug}`) || {robots: {index: false}};
+}
+export default async function Tag({params}: Props) {
+  const {slug} = await params;
+  const tag = await publicRecord('tag', slug);
+  if (!tag) notFound();
+  const [t, rows, {products}] = await Promise.all([getTranslations('Catalog'), publicRecords(), getCatalog()]);
+  const tagged = new Set(rows.filter(r => r.kind === 'product' && (r.data.tag_ids || []).includes(tag.id)).map(r => r.slug));
+  const items = products.filter(p => tagged.has(p.slug));
+  return <><PageIntro eyebrow={t('eyebrow')} title={tag.title}/><section className="container section">{items.length ? <div className="product-grid">{items.map(p => <ProductCard key={p.slug} product={p}/>)}</div> : <p className="empty-state">{t('empty')}</p>}</section></>;
+}

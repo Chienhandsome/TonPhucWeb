@@ -25,7 +25,8 @@
     ],
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "strict": false
+    "strict": false,
+    "target": "ES2017"
   },
   "exclude": [
     "node_modules"

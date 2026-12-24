@@ -1,6 +1,6 @@
 # Sản phẩm và quyết định
 
-Cập nhật: 01/11/2026. Phân biệt yêu cầu đã chốt với đề xuất/chưa quyết định.
+Cập nhật: 23/12/2026. Phân biệt yêu cầu đã chốt với đề xuất/chưa quyết định.
 
 ## Mục tiêu đã chốt
 
@@ -58,6 +58,32 @@ tài khoản, thùng rác/phiên bản/nhật ký, nhập/xuất và sao lưu đ
 Mục 18 đặc tả ưu tiên các câu cũ mâu thuẫn: nháp chỉ cần tiêu đề; cấp 2 sản phẩm không bắt buộc;
 giá thật tùy chọn và trạng thái kho có, số lượng tồn kho không có; ảnh mới trên Supabase Storage.
 Chuyển dữ liệu cũ là đợt riêng. [Kế hoạch triển khai](admin-plan.md) chưa phải phần đã hoàn thành.
+
+## Quyết định bổ sung — 23/12/2026
+
+Người dùng đã chốt; **đã triển khai trong code local ngày 23/12/2026, chưa deploy, chưa chạy migration** (xem [các bước bật](operations/go-live-2026-12-23.md)). Mục này ưu tiên hơn câu cũ trái ngược, kể cả trong đặc tả admin.
+
+| Hạng mục | Quyết định |
+| --- | --- |
+| Báo khách mới từ chatbox | Gửi email. Admin có một ô nhập các email nhận tin; không cố định địa chỉ trong code |
+| Dữ liệu khách để lại | Lưu 90 ngày rồi tự xóa vĩnh viễn; form ghi rõ thời hạn, có trang chính sách riêng |
+| Sản phẩm chưa có mô tả | Tạm ẩn, hiện lại khi có mô tả. Ngày 23/12/2026 có 78/179 sản phẩm không có mô tả ngắn lẫn khối nội dung nào |
+| Giá | Luôn để "Liên hệ", không hiển thị giá |
+| Nổi bật ở trang chủ | Chỉ lấy sản phẩm ga lạnh được đánh dấu nổi bật |
+| Ngày đăng bài | Bài mới tự điền ngày xuất bản lần đầu; bài cũ để trống tới khi có ngày gốc |
+| Tin tức | Một danh sách, không chia chuyên mục, có phân trang |
+| Tag | Chỉ dùng cho sản phẩm; bỏ khỏi form bài viết |
+| Giao diện | Chốt màu, font, logo hiện tại; giữ nguyên cỡ chữ |
+| Web cũ | Giữ hosting tới khi hết hạn |
+| Theo dõi sau lên sóng | Lượt truy cập, lượt bấm Gọi/Zalo, cảnh báo web lỗi, Google Search Console |
+| Chatbox AI | Chỉ dùng gói Gemini miễn phí; hết lượt thì mời khách gọi, nhắn Zalo hoặc để lại số |
+
+Animation: chốt gói nhẹ (hiện dần khi cuộn, banner trượt chữ, thẻ nhấc nhẹ, linh vật vẫy chào một lần).
+
+Chờ người dùng duyệt, đã chọn tạm trong code: gửi email bằng Gmail của cửa hàng (SMTP); tự đếm truy cập trong database,
+không cookie; bản nháp trang `/chinh-sach-bao-mat`; địa chỉ của sản phẩm đang ẩn chuyển tạm (307) về nhóm hàng.
+
+Còn mở: ai giữ quyền DNS của tonphuc.com; ngày hosting cũ hết hạn; ai cung cấp mô tả cho 78 sản phẩm.
 
 ## Điều kiện hoàn thành
 

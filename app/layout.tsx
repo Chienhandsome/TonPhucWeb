@@ -3,6 +3,7 @@ import {NextIntlClientProvider} from 'next-intl';
 import {getMessages} from 'next-intl/server';
 import './globals.css';
 import './readability.css';
+import './motion.css';
 import PublicChrome from '@/components/PublicChrome';
 import SiteInfoProvider from '@/components/SiteInfoProvider';
 import {getSiteInfo} from '@/lib/cms/site';
@@ -32,9 +33,10 @@ export async function generateMetadata():Promise<Metadata> {
 export default async function RootLayout({children}: {children: React.ReactNode}) {
   const messages = await getMessages();
   const site=await getSiteInfo();
-  const path=headers().get('x-cms-path')||'/';const rows=await publicRecords();
+  const path=(await headers()).get('x-cms-path')||'/';const rows=await publicRecords();
   const item=rows.find(r=>r.kind==='page'&&`/${r.slug}`===path||r.kind==='product'&&`/${r.slug}`===path||r.kind==='article'&&`/bai-viet/${r.slug}`===path||r.kind==='product_category'&&`/${r.slug}`===path||r.kind==='seo'&&r.slug===(path==='/'?'trang-chu':path.slice(1)));
   const custom=item?.data.schema_json?JSON.parse(item.data.schema_json):null;const customTypes=schemaTypes(custom);
+  const company=rows.find(r=>r.kind==='company')?.data.schema_json;const companySchema=company?JSON.parse(company):null;schemaTypes(companySchema).forEach(type=>customTypes.add(type));
   const graph=(businessData(site)['@graph'] as any[]).filter(node=>!Array.from(schemaTypes(node)).some(type=>customTypes.has(type)));
-  return <html lang="vi"><body>{!path.startsWith('/admin')&&<JsonLd data={{'@context':'https://schema.org','@graph':graph}}/>}{custom&&['page','seo','product_category'].includes(item?.kind)&&<JsonLd data={custom}/>}<NextIntlClientProvider messages={messages}><SiteInfoProvider value={site}><PublicChrome position="header"/><main id="main-content">{children}</main><PublicChrome position="footer"/></SiteInfoProvider></NextIntlClientProvider></body></html>;
+  return <html lang="vi"><body>{!path.startsWith('/admin')&&<JsonLd data={{'@context':'https://schema.org','@graph':graph}}/>}{companySchema&&!path.startsWith('/admin')&&<JsonLd data={companySchema}/>}{custom&&['page','seo','product_category'].includes(item?.kind)&&<JsonLd data={custom}/>}<NextIntlClientProvider messages={messages}><SiteInfoProvider value={site}><PublicChrome position="header"/><main id="main-content">{children}</main><PublicChrome position="footer"/></SiteInfoProvider></NextIntlClientProvider></body></html>;
 }

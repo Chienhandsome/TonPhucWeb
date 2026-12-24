@@ -54,13 +54,13 @@ export function pageMetadata({title, description, path, image, imageAlt, type = 
   };
 }
 
-export function catalogMetadata({title, path, count, query, page}: {title: string; path: string; count: number; query?: string; page?: string}): Metadata {
+export function catalogMetadata({title, path, count, query, page, phone = '0903.863.797'}: {title: string; path: string; count: number; query?: string; page?: string; phone?: string}): Metadata {
   const q = typeof query === 'string' ? query.trim() : '';
   const total = Math.max(1, Math.ceil(count / 12));
   const current = Math.min(total, Math.max(1, Number.parseInt(page || '1', 10) || 1));
   return pageMetadata({
     title: q ? `Tìm sản phẩm: ${q}` : current > 1 ? `${title} — Trang ${current}` : title,
-    description: q ? `Tìm kiếm “${q}” trong danh mục sản phẩm Tôn Phúc.` : `${title} tại Tôn Phúc. Xem hình ảnh, thông tin sản phẩm và liên hệ tư vấn qua hotline 0903.863.797.${current > 1 ? ` Trang ${current}.` : ''}`,
+    description: q ? `Tìm kiếm “${q}” trong danh mục sản phẩm Tôn Phúc.` : `${title} tại Tôn Phúc. Xem hình ảnh, thông tin sản phẩm và liên hệ tư vấn qua hotline ${phone}.${current > 1 ? ` Trang ${current}.` : ''}`,
     path: current > 1 && !q ? `${path}?page=${current}` : path,
     noindex: Boolean(q) || count === 0,
   });

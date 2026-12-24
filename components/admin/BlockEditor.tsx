@@ -1,6 +1,42 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import MediaLibrary from "./MediaLibrary";
+const tableText = (rows: string[][] = []) =>
+  rows.map((row) => row.join(" | ")).join("\n");
+/** Giữ nguyên chữ đang gõ (kể cả dấu cách và dấu |); chỉ tách ô khi đưa ra ngoài. */
+function TableText({
+  label,
+  rows,
+  onChange,
+}: {
+  label: string;
+  rows: string[][];
+  onChange: (rows: string[][]) => void;
+}) {
+  const [draft, setDraft] = useState(() => tableText(rows));
+  const sent = useRef(rows);
+  useEffect(() => {
+    // Bảng đổi từ bên ngoài (đổi thứ tự khối, nạp phiên bản cũ) thì hiện lại theo dữ liệu mới.
+    if (rows === sent.current) return;
+    sent.current = rows;
+    setDraft(tableText(rows));
+  }, [rows]);
+  return (
+    <textarea
+      aria-label={label}
+      rows={5}
+      value={draft}
+      onChange={(e) => {
+        const next = e.target.value
+          .split("\n")
+          .map((row) => row.split("|").map((cell) => cell.trim()));
+        sent.current = next;
+        setDraft(e.target.value);
+        onChange(next);
+      }}
+    />
+  );
+}
 export default function BlockEditor({
   value = [],
   onChange,
@@ -87,19 +123,10 @@ export default function BlockEditor({
           ) : block.type === "table" ? (
             <>
               <p>Mỗi dòng là một hàng, các cột cách nhau bằng dấu |.</p>
-              <textarea
-                aria-label={`Bảng khối ${i + 1}`}
-                rows={5}
-                value={(block.rows || [])
-                  .map((row: string[]) => row.join(" | "))
-                  .join("\n")}
-                onChange={(e) =>
-                  update(i, {
-                    rows: e.target.value
-                      .split("\n")
-                      .map((row) => row.split("|").map((cell) => cell.trim())),
-                  })
-                }
+              <TableText
+                label={`Bảng khối ${i + 1}`}
+                rows={block.rows}
+                onChange={(rows) => update(i, { rows })}
               />
             </>
           ) : (

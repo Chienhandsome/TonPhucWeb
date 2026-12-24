@@ -22,7 +22,7 @@ export function clientHash(request: Request) {
 
 // Lớp 1: bộ đếm trong bộ nhớ của từng instance (không bền, nhưng chặn dồn dập khi database lỗi).
 const memory = new Map<string, { start: number; hits: number }>();
-function memoryHit(key: string, windowMs: number, limit: number) {
+export function memoryHit(key: string, windowMs: number, limit: number) {
   const now = Date.now();
   if (memory.size > 5000) for (const [k, v] of Array.from(memory)) if (now - v.start > 3_600_000) memory.delete(k);
   const entry = memory.get(key);

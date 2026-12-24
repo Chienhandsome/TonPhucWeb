@@ -162,7 +162,7 @@ const DIGIT = new RegExp("\\p{N}", "u");
  * chữ viết hoa toàn bộ (PSI, HFC) và chữ một ký tự để mã gas, đơn vị không gây báo nhầm.
  */
 function missingDiacritics(text: string, minWords = 10, ratio = 0.35) {
-  const words = (text.normalize("NFC").match(WORD) || []).filter(
+  const words = ((text.normalize("NFC").match(WORD) || []) as string[]).filter(
     (word) =>
       word.length > 1 && !DIGIT.test(word) && word !== word.toUpperCase(),
   );

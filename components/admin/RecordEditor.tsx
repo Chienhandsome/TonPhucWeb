@@ -7,12 +7,15 @@ import {
   Module,
   modules,
   publicationErrors,
+  publicPath,
   recordWarnings,
   seoFields,
   slugify,
   systemSlots,
+  withPublishDate,
 } from "@/lib/cms/config";
 import { mapEmbedUrlError, schemaJsonError } from "@/lib/cms/validation";
+import { redirectChanges } from "@/lib/cms/redirects";
 import AiDraftPanel from "./AiDraftPanel";
 import BlockEditor from "./BlockEditor";
 import MediaLibrary from "./MediaLibrary";
@@ -25,7 +28,7 @@ export default function RecordEditor({
   module: Module;
   record: Partial<CmsRecord>;
   records: CmsRecord[];
-  onDone: () => void;
+  onDone: (note?: string) => void;
 }) {
   const [form, setForm] = useState<any>({
       ...record,
@@ -75,9 +78,9 @@ export default function RecordEditor({
         ...form,
         slug: form.slug || slugify(form.title),
         status,
-        data: { ...form.data },
+        // Bài mới tự lấy ngày xuất bản lần đầu; bài nhập từ web cũ giữ trống tới khi có ngày gốc.
+        data: { ...withPublishDate(form.data, { ...record, kind: module.kind }, status) },
       };
-      // Không tự điền ngày đăng: bài nhập từ web cũ chưa có ngày gốc, chỉ hiện ngày khi người dùng nhập.
       if (!payload.data.published_at) delete payload.data.published_at;
       const invalid =
         schemaJsonError(payload.data.schema_json) ||
@@ -87,9 +90,33 @@ export default function RecordEditor({
       for (const key of ["schema_json", "map_embed_url"])
         if (typeof payload.data[key] === "string")
           payload.data[key] = payload.data[key].trim();
+      // Đổi đường dẫn của mục khách đang xem được thì địa chỉ cũ phải dẫn sang địa chỉ mới.
+      const moved =
+        record.id &&
+        record.status === "published" &&
+        ["product", "product_category", "article", "article_category", "tag"].includes(module.kind) &&
+        record.slug !== payload.slug;
+      const from = moved ? publicPath(record as CmsRecord) : "",
+        to = publicPath(payload);
+      const changes = moved ? redirectChanges(from, to, records) : null;
+      if (changes?.blocked)
+        throw new Error(
+          `Địa chỉ ${to} đang được chuyển hướng sang ${changes.blocked.data.to}. Hãy bỏ dòng đó trong mục Chuyển hướng URL trước.`,
+        );
       const { error } = await cmsBrowser().rpc("cms_save", { payload });
       if (error) throw error;
-      onDone();
+      let note = "";
+      if (changes) {
+        note = `Đã lưu. Địa chỉ cũ ${from} tự chuyển sang ${to}.`;
+        for (const item of [...changes.updates, changes.create]) {
+          const result = await cmsBrowser().rpc("cms_save", { payload: item });
+          if (result.error) {
+            note = `Đã lưu, nhưng chưa tạo được chuyển hướng từ ${from} sang ${to}: ${result.error.message}. Hãy thêm trong mục Chuyển hướng URL.`;
+            break;
+          }
+        }
+      }
+      onDone(note);
     } catch (e) {
       setMessage(e.message);
       // Thanh lưu dính đáy nên người dùng có thể đang ở xa dòng thông báo.
@@ -271,14 +298,22 @@ export default function RecordEditor({
                   )}
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
                       change(
                         field.key,
                         field.type === "image"
                           ? ""
                           : v.filter((_: any, j: number) => i !== j),
-                      )
-                    }
+                      );
+                      // Mô tả đi theo vị trí ảnh: gỡ ảnh thì gỡ cả mô tả của nó.
+                      if (field.type === "gallery" && form.data.gallery_alts)
+                        change(
+                          "gallery_alts",
+                          v
+                            .map((_: any, j: number) => form.data.gallery_alts[j] || "")
+                            .filter((_: any, j: number) => i !== j),
+                        );
+                    }}
                   >
                     Gỡ khỏi nội dung
                   </button>
@@ -405,8 +440,8 @@ export default function RecordEditor({
     <form
       className="cms-editor"
       onSubmit={(e) => {
+        // Nhấn Enter trong một ô không được tự lưu (trước đây làm bài đang hiện thành nháp).
         e.preventDefault();
-        save(module.noDraft ? "published" : "draft");
       }}
     >
       <div className="cms-toolbar">
@@ -513,7 +548,7 @@ export default function RecordEditor({
       </section>
       <p className="cms-note">
         Nháp chỉ cần tiêu đề. Các trường thiếu được cảnh báo; không tự điền
-        thông số hoặc giá.
+        thông số.{module.kind === "product" && " Giá trên web luôn ghi “Liên hệ”. Sản phẩm chưa có mô tả thì khách chưa thấy."}
       </p>
       <section className="cms-step">
         <h3 className="cms-step-head">

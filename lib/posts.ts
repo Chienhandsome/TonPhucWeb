@@ -1,6 +1,7 @@
 import { getSupabase } from "./supabase";
 import { SEED_CATEGORIES, SEED_POSTS, type SeedPost } from "./seed";
 import {cache} from 'react';
+import {unstable_cache} from 'next/cache';
 
 export type Post = {
   id: string;
@@ -35,9 +36,11 @@ function seedToPost(p: SeedPost, index: number): Post {
 }
 
 /** Lấy bài đã xuất bản. Chưa cấu hình Supabase thì trả về seed mẫu. */
-export const getPublishedPosts = cache(async (): Promise<Post[]> => {
-  const sb = getSupabase();
-  if (!sb) return SEED_POSTS.map(seedToPost);
+export const getPublishedPosts = cache(async (): Promise<Post[]> =>
+  getSupabase() ? loadPosts() : SEED_POSTS.map(seedToPost),
+);
+const loadPosts = unstable_cache(async (): Promise<Post[]> => {
+  const sb = getSupabase()!;
   const { data, error } = await sb
     .from("posts")
     .select("*, categories!posts_category_id_fkey(slug, name)")
@@ -50,7 +53,7 @@ export const getPublishedPosts = cache(async (): Promise<Post[]> => {
     category_slug: row.categories?.slug ?? null,
     category_name: row.categories?.name ?? null,
   }));
-});
+}, ["legacy-posts"], { revalidate: 60, tags: ["cms"] });
 
 export async function getPostBySlug(slug: string): Promise<Post | null> {
   const posts = await getPublishedPosts();

@@ -11,6 +11,8 @@ Cập nhật: 01/11/2026. Đợt này chỉ làm nền tảng kỹ thuật, chư
 - `/admin` có noindex/nofollow riêng; đây không phải cơ chế bảo vệ tài khoản. Quyền thực vẫn do Auth/RLS.
 - `/robots.txt` cho phép crawl để đọc được noindex; chỉ công bố sitemap khi bật indexing production.
 - `/sitemap.xml` dùng cùng origin canonical; không thêm admin, query tìm kiếm hoặc URL phân trang trùng vào sitemap.
+- 23/12/2026: `/san-pham`, `/tin-tuc` dùng tiêu đề/mô tả nhập ở mục SEO; danh mục dùng SEO của chính nó. `/tin-tuc?page=2` có canonical riêng.
+  Sản phẩm chưa có mô tả không vào sitemap, địa chỉ chuyển tạm 307 về nhóm hàng (không 301 vì sẽ hiện lại).
 - `/share-image`: ảnh PNG thương hiệu 1200×630 sinh bằng code, logo thật và hotline. Sản phẩm/bài có ảnh dùng ảnh riêng khi có.
 - JSON-LD: LocalBusiness + WebSite toàn trang, Product ở chi tiết sản phẩm, Article ở bài viết, BreadcrumbList ở luồng liên quan.
 - JSON-LD escape ký tự `<` và ký tự phân tách Unicode để dữ liệu nội dung không thoát khỏi thẻ script.

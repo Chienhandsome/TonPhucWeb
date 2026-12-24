@@ -98,6 +98,56 @@ export async function uploadImage(file: File) {
     );
   return url;
 }
+async function allRows(table: string, columns: string) {
+  const rows: any[] = [];
+  for (let from = 0; ; from += 500) {
+    const { data, error } = await cmsBrowser()
+      .from(table)
+      .select(columns)
+      .order("id")
+      .range(from, from + 499);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 500) return rows;
+  }
+}
+/**
+ * Nơi đang dùng của mọi ảnh, tính trong một lần thay vì hỏi database từng ảnh.
+ * Chỉ để hiển thị: trước khi xóa, database tự kiểm tra lại (cms_media_delete_prepare).
+ */
+async function mediaUsage(assets: Asset[]) {
+  const [records, revisions, posts] = await Promise.all([
+    allRows("cms_records", "id,title,kind,data"),
+    allRows("cms_revisions", "id,record_id,snapshot"),
+    allRows("posts", "id,title,cover_image,content"),
+  ]);
+  const byId = new Map(records.map((r) => [r.id, r]));
+  const byUrl = new Map<string, any[]>(assets.map((a) => [a.url, []]));
+  const note = (value: unknown, use: any) => {
+    const urls = JSON.stringify(value).match(/https?:\/\/[^"\\\s<>)]+/g) || [];
+    for (const url of Array.from(new Set(urls))) byUrl.get(url)?.push(use);
+  };
+  for (const r of records)
+    note(r.data, { id: r.id, title: r.title, kind: r.kind, source: "current" });
+  const seen = new Map<string, Set<string>>();
+  for (const v of revisions) {
+    const r = byId.get(v.record_id);
+    if (!r) continue;
+    // Một mục sửa nhiều lần chỉ hiện một dòng "lịch sử" cho mỗi ảnh.
+    const known = seen.get(r.id) || new Set<string>();
+    seen.set(r.id, known);
+    const urls = JSON.stringify(v.snapshot).match(/https?:\/\/[^"\\\s<>)]+/g) || [];
+    for (const url of urls)
+      if (!known.has(url)) {
+        known.add(url);
+        byUrl.get(url)?.push({ id: r.id, title: r.title, kind: r.kind, source: "revision" });
+      }
+  }
+  for (const p of posts)
+    note([p.cover_image, p.content], { id: p.id, title: p.title, kind: "legacy_article", source: "current" });
+  return Object.fromEntries(assets.map((a) => [a.id, byUrl.get(a.url)!]));
+}
+const PAGE = 60;
 export default function MediaLibrary({
   onSelect,
   onClose,
@@ -110,6 +160,7 @@ export default function MediaLibrary({
     [query, setQuery] = useState(""),
     [unused, setUnused] = useState(false),
     [busy, setBusy] = useState(false),
+    [limit, setLimit] = useState(PAGE),
     [message, setMessage] = useState("");
   async function load() {
     try {
@@ -127,17 +178,7 @@ export default function MediaLibrary({
         if (data.length < 500) break;
       }
       setAssets(all);
-      const usage: Record<string, any[]> = {};
-      await Promise.all(
-        all.map(async (a) => {
-          const { data, error } = await sb.rpc("cms_media_uses", {
-            asset_url: a.url,
-          });
-          if (error) throw error;
-          usage[a.id] = data;
-        }),
-      );
-      setUses(usage);
+      setUses(await mediaUsage(all));
     } catch (e) {
       setMessage(e.message);
     }
@@ -204,6 +245,11 @@ export default function MediaLibrary({
       setBusy(false);
     }
   }
+  const found = assets.filter(
+    (a) =>
+      a.filename.toLowerCase().includes(query.toLowerCase()) &&
+      (!unused || uses[a.id]?.length === 0),
+  );
   return (
     <section
       className={onSelect ? "cms-media-dialog" : "cms-media"}
@@ -216,7 +262,7 @@ export default function MediaLibrary({
     >
       <div className="cms-toolbar">
         <h2>Thư viện ảnh</h2>
-        {onClose && <button onClick={onClose}>Đóng thư viện</button>}
+        {onClose && <button type="button" onClick={onClose}>Đóng thư viện</button>}
       </div>
       <div className="cms-toolbar">
         <label className="cms-upload" onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();if(!busy)upload(event.dataTransfer.files);}}>
@@ -241,13 +287,26 @@ export default function MediaLibrary({
         </label>
         <label>
           Tìm tên file
-          <input value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setLimit(PAGE);
+            }}
+            onKeyDown={(e) => {
+              // Ô này có thể nằm trong form sửa nội dung: Enter không được gửi form đó.
+              if (e.key === "Enter") e.preventDefault();
+            }}
+          />
         </label>
         <label>
           <input
             type="checkbox"
             checked={unused}
-            onChange={(e) => setUnused(e.target.checked)}
+            onChange={(e) => {
+              setUnused(e.target.checked);
+              setLimit(PAGE);
+            }}
           />{" "}
           Chỉ ảnh chưa dùng
         </label>
@@ -258,15 +317,11 @@ export default function MediaLibrary({
       </p>
       <p role="status">{message}</p>
       <div className="cms-media-grid">
-        {assets
-          .filter(
-            (a) =>
-              a.filename.toLowerCase().includes(query.toLowerCase()) &&
-              (!unused || uses[a.id]?.length === 0),
-          )
+        {found
+          .slice(0, limit)
           .map((a) => (
             <article key={a.id}>
-              <img src={a.url} alt={a.filename} width={200} height={150} />
+              <img src={a.url} alt={a.filename} width={200} height={150} loading="lazy" />
               <strong>{a.filename}</strong>
               <small>
                 {new Date(a.created_at).toLocaleString("vi-VN")} ·{" "}
@@ -284,6 +339,7 @@ export default function MediaLibrary({
               <div className="cms-actions">
                 {onSelect && (
                   <button
+                    type="button"
                     disabled={busy || a.pending_deletion}
                     onClick={() => onSelect(a.url)}
                   >
@@ -291,14 +347,16 @@ export default function MediaLibrary({
                   </button>
                 )}
                 <button
+                  type="button"
                   className="cms-danger"
-                  disabled={busy || uses[a.id]?.length > 0}
+                  disabled={busy || !uses[a.id] || uses[a.id].length > 0}
                   onClick={() => remove(a)}
                 >
                   Xóa ảnh
                 </button>
                 {a.pending_deletion && (
                   <button
+                    type="button"
                     disabled={busy}
                     onClick={async () => {
                       await cmsBrowser().rpc("cms_media_delete_prepare", {
@@ -315,12 +373,12 @@ export default function MediaLibrary({
             </article>
           ))}
       </div>
-      {!assets.length && (
-        <p>
-          Chưa có ảnh upload. Ảnh local của web hiện tại chưa được chuyển vào
-          thư viện.
-        </p>
+      {found.length > limit && (
+        <button type="button" onClick={() => setLimit(limit + PAGE)}>
+          Xem thêm ảnh ({found.length - limit})
+        </button>
       )}
+      {!assets.length && <p>Chưa có ảnh nào, hoặc đang tải danh sách ảnh.</p>}
     </section>
   );
 }

@@ -1,0 +1,19 @@
+# Cảnh báo web lỗi: GitHub gửi email cho chủ repo khi lượt kiểm tra thất bại.
+# Bật bằng cách thêm biến repo HEALTHCHECK_URL (Settings > Secrets and variables > Actions > Variables),
+# ví dụ https://tonphuc.com/api/health. Chưa có biến này thì không chạy gì.
+name: Kiểm tra website
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  health:
+    if: ${{ vars.HEALTHCHECK_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mở trang kiểm tra (thử 3 lần)
+        env:
+          URL: ${{ vars.HEALTHCHECK_URL }}
+        run: curl --fail --silent --show-error --max-time 20 --retry 2 --retry-delay 30 --retry-all-errors "$URL"

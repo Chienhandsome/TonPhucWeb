@@ -215,13 +215,11 @@ export default function AiDraftPanel({
                     <p key={i}>{block.text}</p>
                   ),
                 )}
-                <h4>SEO và phân loại gợi ý</h4>
+                <h4>SEO gợi ý</h4>
                 {[
                   ["Tiêu đề SEO", draft.seo_title],
                   ["Mô tả SEO", draft.seo_description],
                   ["Keywords", draft.seo_keywords],
-                  ["Chuyên mục", draft.category?.name],
-                  ["Tags", draft.tags.map((t) => t.name).join(", ")],
                 ].map(([label, value]) => (
                   <p key={label}>
                     <strong>{label}:</strong> {value || "(không có gợi ý)"}

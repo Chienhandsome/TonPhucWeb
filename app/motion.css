@@ -1,0 +1,37 @@
+/* Animation nhẹ (23/12/2026). Mỗi khối chạy một lần, dưới 0,5 giây; globals.css tắt hết khi khách chọn giảm chuyển động. */
+@keyframes reveal-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes panel-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes menu-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes mascot-hello{0%,100%{transform:none}20%{transform:translateY(-7px) rotate(-9deg)}45%{transform:translateY(-3px) rotate(9deg)}70%{transform:translateY(-4px) rotate(-5deg)}}
+
+.reveal-wait{opacity:0}
+.reveal-in{animation:reveal-up .45s ease-out var(--reveal-delay,0ms) both}
+
+.home-banner.has-moved .banner-slide.is-active .banner-caption>*{animation:reveal-up .4s ease-out both}
+.home-banner.has-moved .banner-slide.is-active .banner-cta{animation-delay:.08s}
+
+.category-tile svg,.text-link svg,.product-card-bottom svg,.banner-cta svg,.home-news-list svg{transition:transform .18s}
+.product-card{transition:box-shadow .2s,border-color .2s,transform .2s}
+@media(hover:hover){
+ .product-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px #132c421f}
+ .category-tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px #132c4217}
+ .category-tile:hover>svg,.text-link:hover svg,.product-card-bottom:hover svg,.banner-cta:hover svg,.home-news-list a:hover svg{transform:translateX(4px)}
+}
+.button:active,.product-action:active,.cluster-item:active,.category-tile:active,.chat-action:active,.banner-cta:active{transform:scale(.97)}
+
+.chat-panel{animation:panel-in .2s ease-out}
+.chat-teaser{animation:panel-in .25s ease-out}
+.cluster-ask.is-hello .cluster-circle img{animation:mascot-hello 1s ease-in-out .15s 1}
+@media(max-width:600px){.main-navigation.is-open{animation:menu-in .2s ease-out}}
+
+.home-mobile-banner{display:none}
+@media(max-width:600px){.home-mobile-banner{display:block;width:100%;height:auto}}
+.prose-content a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.detail-information .prose-content p{white-space:pre-line}
+.category-about{margin-top:36px;border-top:1px solid var(--line);padding-top:8px}
+.category-about summary{min-height:48px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:19px;font-weight:700;color:var(--accent)}
+.category-about summary::before{content:"+";font-size:24px;line-height:1}
+.category-about[open] summary::before{content:"–"}
+.category-about>img{max-height:320px;width:auto;margin:12px 0 20px}
+.privacy-content{max-width:820px}
+.chat-hint a{color:#0b4a7a;font-weight:700;text-decoration:underline}

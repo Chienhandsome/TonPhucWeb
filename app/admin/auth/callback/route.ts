@@ -3,7 +3,7 @@ import { cmsServer } from "@/lib/cms/server";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   if (code) {
-    const sb = cmsServer();
+    const sb = await cmsServer();
     const { data, error } = await sb.auth.exchangeCodeForSession(code);
     if (!error && data.user?.app_metadata?.role === "admin") {
       const response = NextResponse.redirect(

@@ -9,14 +9,15 @@ export const getSiteInfo = cache(async () => {
     records.find((r) => r.kind === "system_image" && r.slug === slot)?.data
       .image;
   const d = company?.data || {};
-  const contact = {
+  const contact: typeof siteInfo.contact & Record<string, any> = {
     ...siteInfo.contact,
-    ...d,
-    taxId: d.tax_code ?? siteInfo.contact.taxId,
+    // Ô để trống trong admin không được xóa mất thông tin đang có.
+    ...Object.fromEntries(Object.entries(d).filter(([, value]) => value !== "" && value != null)),
+    taxId: d.tax_code || siteInfo.contact.taxId,
     zalo: d.zalo_number
       ? `https://zalo.me/${d.zalo_number.replace(/\D/g, "")}`
       : siteInfo.contact.zalo,
-    zaloDisplay: d.zalo_number ?? siteInfo.contact.zaloDisplay,
+    zaloDisplay: d.zalo_number || siteInfo.contact.zaloDisplay,
   };
   return {
     brand: {

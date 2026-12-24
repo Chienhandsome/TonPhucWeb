@@ -215,10 +215,8 @@ export default function DataTools({
           throw new Error("Web không đọc được phiên bản file JSON này");
         rows = Array.isArray(data) ? data : data.records;
       }
-      if (!Array.isArray(rows) || rows.length > 500)
-        throw new Error(
-          "Mỗi lần nhập tối đa 500 mục. Web không tự cắt bớt file lớn.",
-        );
+      if (!Array.isArray(rows))
+        throw new Error("File không có danh sách nội dung để nhập.");
       setItems(rows);
       setErrors(validate(rows));
       setMessage(`Đã đọc ${rows.length} mục. Chưa lưu gì.`);
@@ -292,11 +290,24 @@ export default function DataTools({
       } else {
         if (errors.length)
           throw new Error("Sửa các lỗi trước khi nhập toàn bộ.");
-        const { data, error } = backup
-          ? await sb.rpc("cms_restore", { archive })
-          : await sb.rpc("cms_import", { items: rows });
-        if (error) throw error;
-        done = data;
+        if (backup) {
+          const { data, error } = await sb.rpc("cms_restore", { archive });
+          if (error) throw error;
+          done = data;
+        } else
+          // Database nhận tối đa 500 mục mỗi lượt; mỗi lượt lưu trọn hoặc không lưu gì.
+          for (let i = 0; i < rows.length; i += 500) {
+            const { data, error } = await sb.rpc("cms_import", {
+              items: rows.slice(i, i + 500),
+            });
+            if (error) {
+              if (done) onDone();
+              throw new Error(
+                `${done ? `Đã nhập ${done} mục đầu, phần còn lại chưa nhập. ` : ""}${error.message}`,
+              );
+            }
+            done += data;
+          }
       }
       const { error } = await sb.rpc("cms_event", {
         event_action: backup ? "restore" : "import",
@@ -315,8 +326,8 @@ export default function DataTools({
       <h2>Sao lưu và nhập dữ liệu</h2>
       <p>
         File tải về dạng JSON hoặc Excel chỉ chứa đường link ảnh. File sao lưu
-        (.zip) chứa cả những ảnh đang dùng. Dữ liệu từ web cũ chưa được chuyển
-        sang đây.
+        (.zip) chứa cả những ảnh đang dùng. Thông tin khách để lại và số lượt
+        truy cập không nằm trong các file này.
       </p>
       <div className="cms-data-actions">
         <div>

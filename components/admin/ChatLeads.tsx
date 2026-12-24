@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { cmsBrowser } from "@/lib/cms/browser";
+import LeadEmails from "./LeadEmails";
 
 type Lead = {
   id: string;
@@ -78,8 +79,9 @@ export default function ChatLeads({ onMessage }: { onMessage: (text: string) => 
     <>
       <h1>Khách để lại thông tin</h1>
       <p>
-        Thông tin khách nhập trong chatbox (tên, số điện thoại, nhu cầu). Mỗi mục được lưu 90 ngày; hết hạn thì bấm nút xóa bên dưới.
+        Thông tin khách nhập trong chatbox (tên, số điện thoại, nhu cầu). Mỗi mục tự xóa vĩnh viễn sau 90 ngày.
       </p>
+      <LeadEmails />
       <div className="cms-toolbar" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "12px 0" }}>
         <button type="button" onClick={() => setFilter("new")} aria-pressed={filter === "new"}>
           Chưa liên hệ ({(leads || []).filter((l) => l.status === "new").length})
@@ -88,9 +90,11 @@ export default function ChatLeads({ onMessage }: { onMessage: (text: string) => 
           Tất cả ({(leads || []).length})
         </button>
         <button type="button" onClick={load}>Tải lại</button>
-        <button type="button" onClick={purge} disabled={!expiredCount}>
-          Xóa mục hết hạn ({expiredCount})
-        </button>
+        {expiredCount > 0 && (
+          <button type="button" onClick={purge}>
+            Xóa mục hết hạn ({expiredCount})
+          </button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       {leads === null ? (

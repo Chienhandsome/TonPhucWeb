@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import SiteHeader, { SiteFooter } from "./SiteHeader";
 import ChatWidget from "./chat/ChatWidget";
+import SiteStats from "./SiteStats";
 export default function PublicChrome({
   position,
 }: {
@@ -15,6 +16,7 @@ export default function PublicChrome({
     <>
       <SiteFooter />
       <ChatWidget />
+      <SiteStats />
     </>
   );
 }
