@@ -81,9 +81,12 @@ Người dùng đã chốt; **đã triển khai trong code local ngày 23/12/202
 Animation: chốt gói nhẹ (hiện dần khi cuộn, banner trượt chữ, thẻ nhấc nhẹ, linh vật vẫy chào một lần).
 
 Chờ người dùng duyệt, đã chọn tạm trong code: gửi email bằng Gmail của cửa hàng (SMTP); tự đếm truy cập trong database,
-không cookie; bản nháp trang `/chinh-sach-bao-mat`; địa chỉ của sản phẩm đang ẩn chuyển tạm (307) về nhóm hàng.
+không cookie; địa chỉ của sản phẩm đang ẩn chuyển tạm (307) về nhóm hàng.
 
-Còn mở: ai giữ quyền DNS của tonphuc.com; ngày hosting cũ hết hạn; ai cung cấp mô tả cho 78 sản phẩm.
+Trang `/chinh-sach-bao-mat`: người dùng duyệt ngày 24/12/2026, kèm câu Google có thể dùng và đọc nội dung chat (gói Gemini miễn phí).
+
+Còn mở: [điều khoản Gemini](https://aistudio.google.com/docs/terms) không cho dùng ở web mà người dưới 18 tuổi dễ truy cập, ghi dịch vụ không dành cho người tiêu dùng,
+và đòi gói trả phí nếu phục vụ khách châu Âu; cần quyết trước khi mở chatbox cho khách. Ai giữ quyền DNS của tonphuc.com; ngày hosting cũ hết hạn; ai cung cấp mô tả cho 78 sản phẩm.
 
 ## Điều kiện hoàn thành
 

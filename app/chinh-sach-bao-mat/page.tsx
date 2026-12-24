@@ -8,11 +8,11 @@ export const metadata = pageMetadata({title: 'Chính sách bảo mật', descrip
 export default async function PrivacyPage() {
   const {contact} = await getSiteInfo();
   return <><PageIntro eyebrow="THÔNG TIN" title="Chính sách bảo mật"/><section className="section container"><div className="prose-content privacy-content">
-    <p>Trang này cho biết website của {contact.name} thu thập thông tin gì, dùng vào việc gì và lưu trong bao lâu. Cập nhật ngày 23/12/2026.</p>
+    <p>Trang này cho biết website của {contact.name} thu thập thông tin gì, dùng vào việc gì và lưu trong bao lâu. Cập nhật ngày 24/12/2026.</p>
     <h2>Khi bạn để lại số điện thoại</h2>
     <p>Website lưu tên, số điện thoại, nội dung bạn nhập và trang bạn đang xem. Thông tin này chỉ dùng để cửa hàng gọi lại tư vấn, được gửi tới email của người phụ trách tại cửa hàng. Dữ liệu trên website tự xóa sau 90 ngày.</p>
     <h2>Khi bạn trò chuyện với Bé Ga Lạnh</h2>
-    <p>Bé Ga Lạnh là trợ lý tự động. Câu hỏi của bạn được gửi tới dịch vụ AI Gemini của Google để soạn câu trả lời. Website không lưu nội dung trò chuyện trên máy chủ; cuộc trò chuyện chỉ nằm trong tab trình duyệt của bạn. Bạn không nên nhập số điện thoại, địa chỉ nhà hay thông tin riêng tư vào khung trò chuyện, hãy dùng nút “Để lại số điện thoại”.</p>
+    <p>Bé Ga Lạnh là trợ lý tự động. Câu hỏi của bạn được gửi tới dịch vụ AI Gemini của Google để soạn câu trả lời. Google có thể dùng nội dung này để cải thiện sản phẩm của họ, và người kiểm duyệt của Google có thể đọc. Website không lưu nội dung trò chuyện trên máy chủ; cuộc trò chuyện chỉ nằm trong tab trình duyệt của bạn. Bạn không nên nhập số điện thoại, địa chỉ nhà hay thông tin riêng tư vào khung trò chuyện, hãy dùng nút “Để lại số điện thoại”.</p>
     <h2>Chống gửi hàng loạt và thống kê</h2>
     <p>Để chặn việc gửi hàng loạt, website lưu một mã được tạo từ địa chỉ mạng của bạn, không lưu địa chỉ gốc. Website cũng đếm số lượt xem trang và số lượt bấm nút Gọi, Zalo. Đây chỉ là số tổng, không gắn với từng người và không dùng cookie theo dõi.</p>
     <h2>Dịch vụ của bên khác</h2>

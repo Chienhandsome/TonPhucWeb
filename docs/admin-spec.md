@@ -43,7 +43,7 @@ Admin cũ (đã xác nhận 02/11/2026, chỉ đọc; khám kỹ lại 03/11/202
 ## 3. Tài khoản và đăng nhập
 
 - **Đăng nhập:** email + mật khẩu. Sai thì báo chung chung "Email hoặc mật khẩu chưa đúng", không báo riêng email có tồn tại hay không.
-- **Quên mật khẩu:** gửi link đặt lại qua email đã đăng ký (dùng Supabase Auth). Đặt lại xong phải đăng nhập lại.
+- **Quên mật khẩu:** đã bỏ khỏi admin theo yêu cầu ngày 24/12/2026, cùng liên kết "Về website" ở trang đăng nhập. Quên thì người quản lý website đặt lại trong Supabase. Câu này ưu tiên hơn các câu cũ nhắc "quên mật khẩu" bên dưới.
 - **Đổi mật khẩu:** trong mục Tài khoản của chính mình, nhập mật khẩu hiện tại + mật khẩu mới 2 lần, mật khẩu mới tối thiểu 8 ký tự.
 - **Phiên đăng nhập:** đăng nhập rồi thì lần sau vào lại không cần đăng nhập lại trong cùng trình duyệt; nút Đăng xuất luôn thấy ở đầu trang admin.
 - **Tạo tài khoản mới:** KHÔNG làm trong giao diện admin (giữ như hiện tại: chỉ tạo trong Supabase Dashboard và gán `app_metadata.role = admin`). Lý do: tránh việc tài khoản admin tự tạo thêm tài khoản admin khác mà không qua người quản lý website. Đặc tả này ghi rõ để Codex không tự thêm chức năng tạo tài khoản vào admin.

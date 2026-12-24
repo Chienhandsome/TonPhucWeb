@@ -84,16 +84,14 @@ const settingExtras = ["nhat-ky", "tai-khoan"];
 const isSettingSection = (section: string) =>
   settingExtras.includes(section) ||
   modules.some((m) => m.route === section && settingKinds.includes(m.kind));
-export default function AdminApp(props:{section?:string;allowRecovery?:boolean}) {
+export default function AdminApp(props:{section?:string}) {
   if(!process.env.NEXT_PUBLIC_SUPABASE_URL||!(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY))return <section className="cms-login"><h1>Chưa cấu hình Supabase</h1><p>Thiết lập biến môi trường theo .env.example trước khi đăng nhập quản trị.</p></section>;
   return <AdminWorkspace {...props}/>;
 }
 function AdminWorkspace({
   section = "tong-quan",
-  allowRecovery = false,
 }: {
   section?: string;
-  allowRecovery?: boolean;
 }) {
   const router = useRouter(),
     params = useSearchParams();
@@ -117,7 +115,6 @@ function AdminWorkspace({
     [menu, setMenu] = useState(false),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
-    [resetMode, setResetMode] = useState(false),
     [settingsOpen, setSettingsOpen] = useState(() => isSettingSection(section));
   const navRef = useRef<HTMLElement>(null);
   const module = modules.find((m) => m.route === section);
@@ -191,8 +188,7 @@ function AdminWorkspace({
       } else if (data.user) {
         await sb.auth.signOut();
         setMessage("Tài khoản chưa được cấp quyền quản trị.");
-      } else if (error && params.get("authError"))
-        setMessage("Liên kết xác thực không hợp lệ hoặc đã hết hạn.");
+      }
       setChecking(false);
     };
     initialize().catch((e) => {
@@ -275,16 +271,6 @@ function AdminWorkspace({
     e.preventDefault();
     await action(async () => {
       const sb = cmsBrowser();
-      if (resetMode) {
-        const { error } = await sb.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/admin/auth/callback`,
-        });
-        if (error) throw error;
-        setMessage(
-          "Nếu email hợp lệ, bạn sẽ nhận được liên kết đặt lại mật khẩu.",
-        );
-        return;
-      }
       const { data, error } = await sb.auth.signInWithPassword({
         email,
         password,
@@ -429,13 +415,13 @@ function AdminWorkspace({
     return (
       <div className="cms-login">
         <h1>Quản trị Tôn Phúc</h1>
-        <p>Đang kiểm tra phiên đăng nhập…</p>
+        <p>Đang tải…</p>
       </div>
     );
   if (!user)
     return (
       <div className="cms-login">
-        <h1>{resetMode ? "Quên mật khẩu" : "Đăng nhập quản trị"}</h1>
+        <h1>Đăng nhập quản trị</h1>
         <p>Dành cho tài khoản đã được cấp quyền admin.</p>
         <form onSubmit={login}>
           <label>
@@ -448,38 +434,23 @@ function AdminWorkspace({
               required
             />
           </label>
-          {!resetMode && (
-            <label>
-              Mật khẩu
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </label>
-          )}
+          <label>
+            Mật khẩu
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
           <button className="cms-primary" disabled={busy}>
-            {busy
-              ? "Đang xử lý…"
-              : resetMode
-                ? "Gửi liên kết đặt lại"
-                : "Đăng nhập"}
+            {busy ? "Đang xử lý…" : "Đăng nhập"}
           </button>
         </form>
-        <button
-          onClick={() => {
-            setResetMode(!resetMode);
-            setMessage("");
-          }}
-        >
-          {resetMode ? "Trở lại đăng nhập" : "Quên mật khẩu?"}
-        </button>
         <p role="alert" className="cms-error">
           {message}
         </p>
-        <Link href="/">Về website</Link>
       </div>
     );
   let list = (
@@ -819,10 +790,7 @@ function AdminWorkspace({
           ) : section === "du-lieu" ? (
             <DataTools records={records} onDone={load} />
           ) : section === "tai-khoan" ? (
-            <Account
-              reset={allowRecovery && params.get("reset") === "1"}
-              onLogout={() => setUser(null)}
-            />
+            <Account onLogout={() => setUser(null)} />
           ) : section === "nhat-ky" ? (
             <>
               <h1>Nhật ký thay đổi</h1>
@@ -1290,13 +1258,7 @@ function AdminWorkspace({
     </div>
   );
 }
-function Account({
-  reset,
-  onLogout,
-}: {
-  reset: boolean;
-  onLogout: () => void;
-}) {
+function Account({ onLogout }: { onLogout: () => void }) {
   const [current, setCurrent] = useState(""),
     [next, setNext] = useState(""),
     [again, setAgain] = useState(""),
@@ -1304,7 +1266,7 @@ function Account({
     [busy, setBusy] = useState(false);
   return (
     <section>
-      <h1>{reset ? "Đặt lại mật khẩu" : "Tài khoản"}</h1>
+      <h1>Tài khoản</h1>
       <p>Bạn tự nhập mật khẩu ở đây. Đổi xong phải đăng nhập lại.</p>
       <form
         className="cms-account"
@@ -1318,16 +1280,13 @@ function Account({
               );
             const sb = cmsBrowser();
             const { data } = await sb.auth.getUser();
-            if (!reset) {
-              const { error } = await sb.auth.signInWithPassword({
-                email: data.user.email,
-                password: current,
-              });
-              if (error) throw new Error("Mật khẩu hiện tại chưa đúng");
-            }
+            const { error: wrong } = await sb.auth.signInWithPassword({
+              email: data.user.email,
+              password: current,
+            });
+            if (wrong) throw new Error("Mật khẩu hiện tại chưa đúng");
             const { error } = await sb.auth.updateUser({ password: next });
             if (error) throw error;
-            await fetch('/admin/auth/recovery-complete',{method:'POST'});
             await sb.auth.signOut();
             onLogout();
           } catch (e) {
@@ -1340,18 +1299,16 @@ function Account({
           }
         }}
       >
-        {!reset && (
-          <label>
-            Mật khẩu hiện tại
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={current}
-              onChange={(e) => setCurrent(e.target.value)}
-              required
-            />
-          </label>
-        )}
+        <label>
+          Mật khẩu hiện tại
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+            required
+          />
+        </label>
         <label>
           Mật khẩu mới
           <input

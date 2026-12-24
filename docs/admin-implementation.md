@@ -14,7 +14,7 @@ Trạng thái: đã dựng bản chức năng và tích hợp local, **chưa ngh
 | `RecordEditor.tsx`, `BlockEditor.tsx` | Form theo module, ảnh/gallery/alt, khối nội dung, bảng thông số, SEO, lịch sử, preview và chuyển trạng thái. |
 | `MediaLibrary.tsx` | Upload/chọn lại ảnh, đồng bộ ảnh đã có trong bucket, nơi dùng, chặn xóa ảnh còn tham chiếu. |
 | `DataTools.tsx`, `lib/cms/transfer.ts` | CSV/JSON, báo lỗi nhập, import atomic hoặc bỏ lỗi, ZIP/manifest/checksum và khôi phục. |
-| `app/admin/` | Route root/module, callback recovery, kết thúc recovery, xem trước và CSS riêng. |
+| `app/admin/` | Route root/module, xem trước và CSS riêng. |
 | `lib/cms/public.ts`, `site.ts`, `metadata.ts`, `validation.ts` | Đọc công khai, nguồn công ty chung, SEO/URL/schema; lỗi DB không bị che bằng snapshot. |
 | `lib/catalog.ts`, các trang public, `sitemap.ts` | Ghép bản ghi CMS đã xuất bản vào catalog/bài, trang trực tiếp và sitemap. |
 | `SiteInfoProvider.tsx`, `PublicChrome.tsx`, header/footer/ContactBand/float/banner | Thông tin công ty chung, cấu hình banner, ẩn public chrome ở admin. |
@@ -94,7 +94,7 @@ Không tự thay cấu hình Auth hay nâng Next/PostCSS ngoài phạm vi; audit
 
 | Mục | Đã có / phần còn cần xác nhận |
 | --- | --- |
-| 1. Login/đổi/quên mật khẩu/logout | Có code; còn đăng nhập thật, email recovery, redirect allowlist và tự nhập mật khẩu để nghiệm thu. |
+| 1. Login/đổi mật khẩu/logout | Có code; còn đăng nhập thật và tự nhập mật khẩu để nghiệm thu. Quên mật khẩu đã bỏ ngày 24/12/2026. |
 | 2. Product/article CRUD–public | Có form/RPC/route public/preview; DB tests đạt, còn thao tác UI và kiểm tra public sau mỗi bước. |
 | 3. Danh mục hai cấp/chuyển hàng | Có cây/dropdown/RPC, DB kiểm tra ràng buộc đạt; còn thao tác UI. |
 | 4. Banner | Có CRUD, thứ tự/tắt/nút/delay/autoplay và public adapter; còn upload/tắt slide thật trên browser. |
