@@ -415,7 +415,7 @@ html {scroll-padding-top:190px}
 .empty-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .empty-actions .button {min-height:48px;font-size:16px}
 
-/* Nhờ gọi lại báo giá ở trang sản phẩm */
+/* Yêu cầu báo giá ở trang sản phẩm */
 .callback{margin:14px 0 18px}
 .callback-open{width:100%;min-height:52px;justify-content:center;background:#09539a;color:#fff;font-size:17px;border:0;cursor:pointer}
 .callback-open:hover{background:#07447e}

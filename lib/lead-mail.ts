@@ -24,7 +24,7 @@ export function leadEmail(lead: LeadMail, siteUrl: string, now = new Date()) {
   const button = (href: string, label: string, color: string) =>
     `<p style="margin:0 0 10px"><a href="${escapeHtml(href)}" style="display:block;padding:14px 18px;border-radius:6px;background:${color};color:#ffffff;font-size:17px;font-weight:bold;text-align:center;text-decoration:none">${escapeHtml(label)}</a></p>`;
   return {
-    subject: product ? `Khách hỏi giá: ${product.length > 70 ? product.slice(0, 70).trimEnd() + "…" : product} - ${lead.phone}` : `Khách mới: ${name} - ${lead.phone}`,
+    subject: product ? `Yêu cầu báo giá: ${product.length > 70 ? product.slice(0, 70).trimEnd() + "…" : product} - ${lead.phone}` : `Khách mới: ${name} - ${lead.phone}`,
     text: [
       "Có khách vừa để lại thông tin trên website.",
       "",

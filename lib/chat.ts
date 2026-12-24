@@ -91,7 +91,7 @@ export function normalizePhone(value: unknown): string | null {
 /** `product`: tên và quy cách do máy chủ tra từ sản phẩm có thật; khi đó khách chỉ cần nhập số điện thoại. */
 export function parseLeadInput(body: any, product = "") {
   const name = (typeof body?.name === "string" ? body.name.trim() : "") || (product ? "Khách chưa để tên" : "");
-  const message = (typeof body?.message === "string" ? body.message.trim() : "") || (product ? `Nhờ gọi lại báo giá: ${product}`.slice(0, 1000) : "");
+  const message = (typeof body?.message === "string" ? body.message.trim() : "") || (product ? `Yêu cầu báo giá: ${product}`.slice(0, 1000) : "");
   const phone = normalizePhone(body?.phone);
   const path =
     typeof body?.path === "string" && body.path.startsWith("/") && body.path.length <= 200
