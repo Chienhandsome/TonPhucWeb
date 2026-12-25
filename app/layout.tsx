@@ -4,6 +4,8 @@ import {getMessages} from 'next-intl/server';
 import './globals.css';
 import './readability.css';
 import './motion.css';
+import './page-background.css';
+import './catalog-filter.css';
 import PublicChrome from '@/components/PublicChrome';
 import SiteInfoProvider from '@/components/SiteInfoProvider';
 import {getSiteInfo} from '@/lib/cms/site';

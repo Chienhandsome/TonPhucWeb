@@ -1,0 +1,30 @@
+/* Nền nổi để khách nhận ra ngay đâu là bộ lọc: danh mục bên trái và ô lọc gas lạnh. Nội dung bộ lọc giữ như cũ,
+   thêm số sản phẩm và mũi tên sổ nhóm con. */
+.catalog-sidebar, .gas-filters {border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(9,83,154,.16)}
+.catalog-sidebar {align-self:start;padding:18px 14px 14px}
+.catalog-sidebar h2 {padding-inline:4px}
+.gas-filters {padding:18px;margin-bottom:24px}
+/* relative: giữ chữ ẩn của trình đọc màn hình trong dải vuốt ngang, không làm trang tràn. */
+.catalog-sidebar a {position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:40px}
+.catalog-count {flex:none;font-size:15px;font-weight:400;color:var(--muted)}
+.catalog-sidebar a.selected .catalog-count {color:#fff}
+/* Mũi tên nằm chồng lên cuối hàng liên kết, là nút riêng. */
+.catalog-group {display:grid;grid-template-columns:minmax(0,1fr) 40px}
+.catalog-group > a {grid-area:1/1/2/3}
+.catalog-group > .subcategories {grid-column:1/-1}
+.catalog-expand {grid-area:1/2/2/3;position:relative;display:grid;place-items:center;border-radius:3px;color:var(--accent)}
+.catalog-expand:focus-visible {outline:3px solid var(--brand-yellow);outline-offset:-3px}
+.catalog-group > a.selected + .catalog-expand {color:#fff}
+.catalog-expand svg {transition:transform .2s}
+.catalog-expand[aria-expanded=true] svg {transform:rotate(180deg)}
+@media(max-width:1100px) {
+  .catalog-sidebar {padding-inline:8px}
+  .catalog-sidebar a {gap:6px;padding-left:8px;padding-right:34px}
+  .catalog-group {grid-template-columns:minmax(0,1fr) 34px}
+}
+@media(max-width:600px) {
+  .catalog-group {display:block}
+  .catalog-expand {display:none}
+  .catalog-sidebar a {gap:8px;padding-inline:12px}
+  .catalog-sidebar {align-self:stretch;padding:14px}
+}

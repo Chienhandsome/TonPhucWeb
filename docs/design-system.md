@@ -9,6 +9,14 @@ kiến trúc thực tế xem [architecture.md](architecture.md).
 Điều chỉnh theo người dùng: bỏ khối intro nền nhạt (breadcrumb, eyebrow, tiêu đề lớn)
 ở bốn trang `/gioi-thieu`, `/san-pham`, `/tin-tuc`, `/lien-he`. Giữ h1 chỉ cho trình đọc màn hình.
 25/12/2026: bỏ thanh trên cùng (giới thiệu ngắn và Zalo) trên mọi màn hình vì trùng thông tin; Zalo vẫn có ở cụm nút nổi và chân trang.
+25/12/2026 — **đã chốt**: nền xanh nhạt `--accent-light` (`#edf4fc`) cho toàn bộ trang công khai, đặt ở `app/page-background.css`. Thẻ và khung nội dung giữ nền trắng
+(sản phẩm, danh mục, tin tức, bộ lọc, ghé cửa hàng); không chia dải nền trắng/xám giữa các phần. Admin giữ nền riêng.
+Bộ lọc ở trang sản phẩm (danh mục bên trái và ô lọc gas): giữ nội dung cũ, đặt trên khung trắng nổi có bóng nhẹ (`app/catalog-filter.css`).
+Cùng ngày: riêng `/gioi-thieu` có lại tiêu đề lớn theo mẫu người dùng đã duyệt: mở đầu kèm ảnh cửa hàng, hai điểm mạnh "20+ năm" và "Miễn phí" nằm ngay trong banner,
+tuyến khu vực phục vụ (miền Trung – TP.HCM – mũi Cà Mau), năm nhóm hàng, ba đoạn giới thiệu, ghé cửa hàng. Mỗi thông tin chỉ nêu một lần.
+`/lien-he` làm cùng phong cách (người dùng đã xem và góp ý): tiêu đề và email bên trái, ô Gọi xanh đậm và ô Zalo trắng với số thật to bên phải, rồi ảnh cửa hàng kèm địa chỉ và chỉ đường. Không lặp bản đồ vì chân trang đã có.
+Hai trang này theo một tông xanh (người dùng phản hồi nhiều màu bị rối): không dùng mảng vàng/đỏ/xanh đen lớn; đỏ chỉ cho nút chính và điểm cửa hàng trên tuyến khu vực.
+Phông Anton (`lib/display-font.ts`, tự lưu trên web) chỉ dùng cho tiêu đề lớn, hai điểm mạnh và số điện thoại ở hai trang này; chữ nội dung giữ phông cũ. Icon nét đơn ở `components/LineIcons.tsx`.
 Thanh nav chỉ giữ các liên kết trang; bỏ nút danh mục sản phẩm và nhãn địa điểm bên phải.
 Trang danh mục/nhóm con sản phẩm cũng bỏ khối intro theo yêu cầu 02/11/2026;
 giữ h1 ẩn theo đúng tên danh mục. Trang chi tiết giữ điều hướng hiện tại.
@@ -58,7 +66,7 @@ và token dùng chung; không tạo thêm bảng màu riêng cho từng trang.
 | --- | --- | --- |
 | Màu chính | `brand.700` = `#0369a1`, đậm hơn `brand.800` = `#075985` | Đang có trong Tailwind, tạm dùng |
 | Màu nhấn/nhạt | `brand.600` = `#0284c7`, `brand.50` = `#f0f9ff`, `brand.100` = `#e0f2fe` | Đang có, chưa chốt thương hiệu |
-| Nền và chữ | Nền `#f8fafc`, surface trắng, chữ chính `#0f172a` | Đang có trong CSS |
+| Nền và chữ | Trang công khai: nền `#edf4fc`, thẻ trắng, chữ chính `#122c42` | Nền đã chốt 25/12/2026 |
 | Font | System sans với hỗ trợ dấu tiếng Việt; giữ stack hiện tại trước | Đang có, chưa chọn font thương hiệu |
 | Chữ nội dung | 16px, giãn dòng khoảng 1.6; nhãn phụ 14px khi phù hợp | Đề xuất |
 | Tiêu đề trang | Khoảng 28–36px trên mobile, 36–48px desktop tùy độ dài | Đề xuất, kiểm tra bằng tiêu đề thật |

@@ -1,0 +1,9 @@
+/* Nền xanh nhạt cho toàn bộ trang công khai; khối nội dung giữ nền trắng. Bỏ import file này ở layout thì về nền trắng.
+   Admin không có .site-footer nên không bị ảnh hưởng. */
+body:has(.site-footer) {background:var(--accent-light)}
+.home-banner, .section-soft, .section-news, .page-intro {background:transparent}
+.category-tile, .gas-filters {background:#fff}
+.category-tile:hover {background:#f5f9fe}
+.news-card {border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden}
+.news-card .news-image {border-radius:0}
+.news-card .news-content {padding:18px 20px 6px}

@@ -74,7 +74,7 @@ Người dùng đã chốt; **đã triển khai trong code local ngày 23/12/202
 | Ngày đăng bài | Bài mới tự điền ngày xuất bản lần đầu; bài cũ để trống tới khi có ngày gốc |
 | Tin tức | Một danh sách, không chia chuyên mục, có phân trang |
 | Tag | Chỉ dùng cho sản phẩm; bỏ khỏi form bài viết |
-| Giao diện | Chốt màu, font, logo hiện tại; giữ nguyên cỡ chữ |
+| Giao diện | Chốt màu, font, logo hiện tại; giữ nguyên cỡ chữ. Bổ sung 25/12/2026: nền xanh nhạt `#edf4fc` cho toàn bộ trang công khai, thẻ nội dung nền trắng |
 | Web cũ | Giữ hosting tới khi hết hạn |
 | Theo dõi sau lên sóng | Lượt truy cập, lượt bấm Gọi/Zalo, cảnh báo web lỗi, Google Search Console |
 | Chatbox AI | Chỉ dùng gói Gemini miễn phí; hết lượt thì mời khách gọi, nhắn Zalo hoặc để lại số |

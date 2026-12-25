@@ -1,0 +1,59 @@
+/* Trang liên hệ, cùng phong cách và một tông xanh với trang giới thiệu. */
+.lh {color:var(--ink);font-size:17px;line-height:1.65}
+.lh h1, .lh h2, .lh p, .lh dl, .lh dd {margin:0}
+.lh-display {font-family:var(--font-display),Arial,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.3px}
+
+.lh-hero {padding-block:44px}
+.lh-hero-inner {display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.lh-hero h1 {font-size:50px;line-height:1.42}
+.lh .lh-hero p {margin-top:12px;font-size:18px}
+.lh-main {display:grid;gap:16px}
+.lh-tile {display:flex;align-items:center;gap:24px;padding:18px 30px;border:2px solid var(--brand-blue);border-radius:12px;font-size:20px;font-weight:700;color:var(--ink);transition:transform .2s}
+.lh-tile:hover {transform:translateY(-4px)}
+.lh-tile svg {flex:none}
+.lh-tile strong {display:block;font-size:62px;line-height:1.35;white-space:nowrap}
+.lh-call {background:var(--brand-blue);color:#fff}
+.lh-zalo {background:#fff}
+.lh-zalo svg, .lh-zalo strong {color:var(--brand-blue)}
+.lh-mail {display:inline-flex;align-items:center;gap:12px;min-height:48px;margin-top:18px;font-size:18px}
+.lh-mail svg {flex:none;color:var(--brand-blue)}
+.lh-mail span {overflow-wrap:anywhere}
+.lh-mail:hover strong {text-decoration:underline}
+.lh-hero a:focus-visible {outline:3px solid var(--ink);outline-offset:3px}
+
+.lh-blocks {padding-top:36px}
+.lh-visit {display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-bottom:44px;padding:28px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.lh-visit > img {display:block;width:100%;height:auto;border-radius:12px}
+.lh-visit h2 {font-size:38px;line-height:1.45}
+.lh-address {display:flex;align-items:flex-start;gap:12px;margin:12px 0 20px !important;font-size:22px;font-weight:700;line-height:1.5}
+.lh-address svg {flex:none;color:var(--brand-blue)}
+.lh-visit .button {background:var(--brand-blue);color:#fff;font-size:18px;font-weight:700}
+.lh-visit .button:hover {background:#07447e}
+.lh-visit dl {display:grid;gap:12px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.lh-visit dt {font-size:16px;color:var(--muted)}
+.lh-visit dd {font-weight:700}
+.lh-visit dd a {display:inline-flex;align-items:center;min-height:44px;color:var(--brand-blue)}
+.lh-seal {display:block;margin-top:20px}
+
+@media(max-width:1100px) {
+  .lh-hero h1 {font-size:40px}
+  .lh-tile {padding:22px;gap:16px}
+  .lh-tile strong {font-size:46px}
+}
+@media(max-width:800px) {
+  .lh-hero-inner, .lh-visit {grid-template-columns:minmax(0,1fr)}
+  .lh-hero-inner {gap:22px}
+  .lh-visit {gap:26px;margin-bottom:32px;padding:18px}
+}
+@media(max-width:600px) {
+  .lh-hero {padding-block:26px 22px}
+  .lh-hero h1 {font-size:36px}
+  .lh .lh-hero p {font-size:17px}
+  .lh-main {gap:14px}
+  .lh-tile {padding:18px;font-size:18px;gap:14px}
+  .lh-tile svg {width:36px;height:36px}
+  .lh-tile strong {font-size:clamp(32px,11vw,46px)}
+  .lh-mail {font-size:17px;margin-top:12px}
+  .lh-visit h2 {font-size:30px}
+  .lh-address {font-size:19px}
+}

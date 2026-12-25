@@ -2,6 +2,31 @@
 
 Cập nhật: 25/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## Bộ lọc trang sản phẩm có nền nổi — 25/12/2026
+
+- Người dùng xem thử bộ lọc “hướng A” (tên chữ thường, số lượng, nút Danh mục trên điện thoại) rồi yêu cầu để lại như cũ, chỉ thêm nền nổi. Không làm lại hướng A nếu không được yêu cầu.
+- Danh mục bên trái và ô lọc gas nằm trên khung trắng có bóng (`app/catalog-filter.css`); cách lọc không đổi.
+- Thêm theo yêu cầu: số sản phẩm cạnh từng nhóm và mũi tên sổ nhóm con (`components/CatalogGroup.tsx`). Số lấy theo đúng trang được mở; trang loại ga cũ đếm theo danh mục phụ trong admin nên R404A là 8, còn ô “Loại ga” đếm theo tên là 9. Điện thoại vẫn vuốt ngang, có số, không có mũi tên. Người dùng cho phép đưa lên `main` 25/12/2026.
+
+## Nền xanh nhạt cho cả web — 25/12/2026
+
+- Người dùng chốt nền `#edf4fc` cho mọi trang công khai (`app/page-background.css`, nạp cuối ở `app/layout.tsx`); bài ở trang tin tức thành thẻ trắng. Admin không đổi.
+- Hai trang giới thiệu và liên hệ gom về một tông xanh theo góp ý, bỏ các mảng vàng/đỏ lớn.
+- Đã kiểm: tsc, 75 test Node, build; xem các loại trang chính ở 1440px, một số trang ở 360px. Chưa kiểm điện thoại thật. Người dùng cho phép đưa lên `main` 25/12/2026.
+
+## Trang liên hệ mới — 25/12/2026
+
+- Làm lại `/lien-he` (`app/lien-he/page.tsx`, `contact.css`) cùng phong cách trang giới thiệu; giữ các ô admin đang dùng: nội dung trang, link bản đồ, số bàn, di động, giờ mở cửa, con dấu.
+- Nút chỉ đường mặc định dùng đúng địa điểm trong `data/location.json` thay cho link tìm kiếm theo địa chỉ.
+- Đã kiểm: tsc, test Node, build, trình duyệt ở 360, 768 và 1440px. Chưa kiểm: điện thoại thật, các ô admin còn trống. Người dùng cho phép đưa lên `main` 25/12/2026.
+
+## Trang giới thiệu mới — 25/12/2026
+
+- Làm lại `/gioi-thieu` theo mẫu người dùng duyệt (`components/AboutView.tsx`, `app/gioi-thieu/about.css`, chữ ở nhóm `About` trong `messages/vi.json`). Mô tả bố cục ở [design-system.md](design-system.md).
+- Nội dung lấy từ bài gốc, chia vào từng khối và rút gọn để không lặp; sửa "nổ lục" thành "nỗ lực", website đổi sang `tonphuc.id.vn`. Bản gốc vẫn ở `data/public-content.json`.
+- Nếu admin xuất bản trang tĩnh có đường dẫn `gioi-thieu` thì trang đó thay toàn bộ bố cục này (hành vi có từ trước).
+- Đã kiểm: tsc, test Node, build, trình duyệt ở 360, 768 và 1440px. Chưa kiểm: điện thoại thật. Người dùng cho phép đưa lên `main` 25/12/2026.
+
 ## Hiệu ứng và công tắc trong admin — 25/12/2026
 
 - Thêm mục "Banner và hiệu ứng" (thay "Cài đặt slider", vẫn `/admin/cai-dat-slider`): công tắc tổng, 6 công tắc riêng, banner tự chuyển. Không cần migration; bản ghi cũ dùng mặc định.
