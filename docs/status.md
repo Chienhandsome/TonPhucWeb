@@ -1,6 +1,10 @@
 # Trạng thái và bàn giao
 
-Cập nhật: 24/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
+Cập nhật: 25/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
+
+## Bỏ thanh trên cùng — 25/12/2026
+
+- Theo yêu cầu người dùng, bỏ thanh "Vật tư điện lạnh · TP. Hồ Chí Minh / Zalo" ở đầu trang vì trùng thông tin. Phát hành bằng cách đẩy lên `main` (Vercel tự build).
 
 ## Tên miền chuẩn tonphuc.id.vn để Google index — 24/12/2026
 

@@ -41,13 +41,11 @@ html {scroll-padding-top:190px}
   .main-navigation > a.active {border-left:4px solid var(--brand-yellow);padding-left:8px}
 }
 
-.utility-bar, .site-header, .site-footer, .home-banner, .section,
+.site-header, .site-footer, .home-banner, .section,
 .breadcrumb, .product-detail, .detail-information, .article-end, .pagination {
   font-size: 16px;
   line-height: 1.65;
 }
-.utility-bar {font-size:14px;color:#fff}
-.utility-bar > .container {min-height:40px;height:auto;padding-block:7px;gap:20px}
 .header-main {min-height:108px;gap:28px}
 .brand strong {font-size:28px}
 .brand small {font-size:13px;letter-spacing:1px;color:var(--ink)}
@@ -175,7 +173,6 @@ html {scroll-padding-top:190px}
 @media(max-width:600px) {
   html {scroll-padding-bottom:100px}
   a, button, input {scroll-margin-bottom:100px}
-  .utility-bar {display:none}
   .site-header.is-scrolled .header-phone {display:none}
   .site-header.is-scrolled .header-main {padding-block:8px}
   .header-main {height:auto;min-height:0;padding-block:14px;gap:12px;flex-wrap:wrap}

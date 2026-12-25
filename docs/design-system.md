@@ -8,6 +8,7 @@ kiến trúc thực tế xem [architecture.md](architecture.md).
 
 Điều chỉnh theo người dùng: bỏ khối intro nền nhạt (breadcrumb, eyebrow, tiêu đề lớn)
 ở bốn trang `/gioi-thieu`, `/san-pham`, `/tin-tuc`, `/lien-he`. Giữ h1 chỉ cho trình đọc màn hình.
+25/12/2026: bỏ thanh trên cùng (giới thiệu ngắn và Zalo) trên mọi màn hình vì trùng thông tin; Zalo vẫn có ở cụm nút nổi và chân trang.
 Thanh nav chỉ giữ các liên kết trang; bỏ nút danh mục sản phẩm và nhãn địa điểm bên phải.
 Trang danh mục/nhóm con sản phẩm cũng bỏ khối intro theo yêu cầu 02/11/2026;
 giữ h1 ẩn theo đúng tên danh mục. Trang chi tiết giữ điều hướng hiện tại.

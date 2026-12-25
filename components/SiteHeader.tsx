@@ -25,7 +25,6 @@ export default function SiteHeader() {
   }, []);
   const links = [{ href: '/', label: t('home') }, { href: '/gioi-thieu', label: t('about') }, { href: '/san-pham', label: t('products') }, { href: '/tin-tuc', label: t('news') }, { href: '/lien-he', label: t('contact') }];
   return <><a href="#main-content" className="skip-link">{t('skip')}</a>
-    <div className="utility-bar"><div className="container"><span><MapPin size={13} />{t('business')}</span><a href={contact.zalo} target="_blank" rel="noreferrer">Zalo: {contact.zaloDisplay}<ArrowUpRight size={12} /></a></div></div>
     <header className={`site-header${scrolled && !open ? ' is-scrolled' : ''}`} onKeyDown={event => { if (event.key === 'Escape' && open) { setOpen(false); menuButton.current?.focus(); } }}><div className="container header-main">
       <Link href="/" className="brand" onClick={() => setOpen(false)}>{brand.logo && <img src={brand.logo} alt="" width={72} height={48} />}<span><strong>TÔN PHÚC</strong><small>VẬT TƯ ĐIỆN LẠNH</small></span></Link>
       <form action="/san-pham" className="header-search" role="search"><Search size={19} /><input type="search" name="q" placeholder={t('search')} aria-label={t('searchLabel')} /><button type="submit" aria-label={t('searchLabel')}><ArrowUpRight size={20} /></button></form>
