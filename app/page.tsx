@@ -9,6 +9,7 @@ import banners from '@/data/home-banners.json';
 import {publicRecords,sliderConfigured} from '@/lib/cms/public';
 import {safeUrl} from '@/lib/cms/validation';
 import RevealOnScroll from '@/components/RevealOnScroll';
+import {motionEnabled} from '@/lib/motion';
 import {cmsMetadata} from '@/lib/cms/metadata';
 import {homeHeadings} from '@/lib/cms/config';
 import {SITE_HOSTS} from '@/lib/links';
@@ -34,7 +35,7 @@ export default async function HomePage() {
   return <>
     {!h1&&<h1 className="sr-only">{`${t('title')} ${t('titleAccent')}`}</h1>}
     {mobileBanner&&<img className="home-mobile-banner" src={mobileBanner} alt={slot('mobile-banner')?.image_alt||''} width={750} height={138}/>}
-    <HomeBanner background={bannerBackground} slides={configured?dbSlides:bannerSlides} delay={Math.max(2,Number(config?.delay)||6)*1000} autoplayEnabled={config?.autoplay!==false}/>
+    <HomeBanner background={bannerBackground} slides={configured?dbSlides:bannerSlides} delay={Math.max(2,Number(config?.delay)||6)*1000} autoplayEnabled={config?.autoplay!==false} animated={motionEnabled(config)}/>
     {(h1||h2||h3)&&<div className="container home-headings">{h1&&<h1>{h1}</h1>}{h2&&<h2>{h2}</h2>}{h3&&<h3>{h3}</h3>}</div>}
     <section className="section container"><div className="section-heading" data-reveal><div><p className="eyebrow">{t('catalogEyebrow')}</p><h2>{t('catalogTitle')}</h2></div><Link href="/san-pham" className="text-link">{t('allProducts')}<ArrowUpRight size={17}/></Link></div>
       <div className="category-grid" data-reveal-group>{categories.map((category,index)=>{const Icon=icons[index%icons.length];return <Link href={`/${category.slug}`} key={category.slug} className="category-tile"><span className="category-icon"><Icon size={29}/></span><span>{category.title}</span><ChevronRight size={16}/></Link>;})}</div>

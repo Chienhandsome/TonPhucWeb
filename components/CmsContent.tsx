@@ -13,9 +13,11 @@ export function CmsProductExtras({data: d, title}: {data: Record<string, any>; t
 export default function CmsContent({
   record: r,
   phone = "",
+  reveal = false,
 }: {
   record: CmsRecord;
   phone?: string;
+  reveal?: boolean;
 }) {
   const d = r.data;
   return (
@@ -42,7 +44,7 @@ export default function CmsContent({
         />
       )}
       {d.excerpt && <p className="article-excerpt">{d.excerpt}</p>}
-      <ContentBlocks blocks={d.blocks || []} />
+      <ContentBlocks blocks={d.blocks || []} reveal={reveal} />
       {[
         ["functions", "Chức năng"],
         ["origin_content", "Xuất xứ"],

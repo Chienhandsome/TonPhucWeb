@@ -29,6 +29,7 @@ export type Field = {
   options?: [string, string][];
   relation?: string;
   help?: string;
+  requires?: string; // ô này chỉ có tác dụng khi ô kia đang bật
   homeOnly?: boolean; // chỉ hiện trong form SEO của trang chủ
 };
 export type Module = {
@@ -211,13 +212,39 @@ export const modules: Module[] = [
   {
     kind: "slider_settings",
     route: "cai-dat-slider",
-    label: "Cài đặt slider",
+    label: "Banner và hiệu ứng",
     singleton: true,
     fixedSlug: "slider",
     noDraft: true,
     fields: [
-      f("delay", "Tự chuyển sau (giây)", "number"),
-      f("autoplay", "Tự chuyển", "checkbox"),
+      f("motion", "Bật hiệu ứng trang web", "checkbox", {
+        help: "Công tắc tổng. Tắt ô này thì mọi hiệu ứng trên trang khách xem đều dừng, banner cũng không tự chuyển.",
+      }),
+      f("motion_reveal", "Hiện dần khi cuộn", "checkbox", {
+        requires: "motion",
+        help: "Trang chủ, giới thiệu, tin tức và phần sản phẩm cùng loại.",
+      }),
+      f("motion_cards", "Thẻ, ảnh và nút", "checkbox", {
+        requires: "motion",
+        help: "Thẻ nhấc nhẹ và ảnh phóng nhẹ khi rê chuột, nút lún nhẹ khi bấm.",
+      }),
+      f("motion_panels", "Form, menu và khung chat", "checkbox", {
+        requires: "motion",
+        help: "Mở ra mượt; gửi yêu cầu báo giá xong thì vẽ dấu tích.",
+      }),
+      f("motion_mascot", "Bé Ga Lạnh vẫy chào", "checkbox", {
+        requires: "motion",
+      }),
+      f("motion_banner_zoom", "Ảnh banner phóng chậm", "checkbox", {
+        requires: "motion",
+        help: "Ảnh lớn thêm 3% trong lúc hiện. Có thể che mất chữ in sát mép ảnh.",
+      }),
+      f("motion_call", "Nút Gọi gây chú ý", "checkbox", {
+        requires: "motion",
+        help: "Vòng sáng lan ra 2 lần, chỉ một lần mỗi lượt khách vào web.",
+      }),
+      f("autoplay", "Banner tự chuyển", "checkbox", { requires: "motion" }),
+      f("delay", "Banner tự chuyển sau (giây)", "number"),
     ],
   },
   {

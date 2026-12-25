@@ -16,14 +16,14 @@ async function knownPaths() {
   ]);
 }
 
-export default async function ContentBlocks({blocks}: {blocks: ContentBlock[]}) {
+export default async function ContentBlocks({blocks, reveal = false}: {blocks: ContentBlock[]; reveal?: boolean}) {
   const known = blocks.some(block => block.links?.length) ? await knownPaths() : new Set<string>();
   const rich = (block: ContentBlock) => block.links?.length
     ? linkSegments(block.text || '', block.links, href => resolveHref(href, known)).map((part, i) => !part.href ? part.text : part.href.startsWith('/')
       ? <Link key={i} href={part.href}>{part.text}</Link>
       : <a key={i} href={part.href} {...(part.href.startsWith('http') ? {target: '_blank', rel: 'noreferrer'} : {})}>{part.text}</a>)
     : block.text;
-  return <div className="prose-content">{blocks.map((block, index) => {
+  return <div className="prose-content" data-reveal-group={reveal ? '' : undefined}>{blocks.map((block, index) => {
     if (block.type === 'image') return block.src ? <figure key={index}><img src={block.src} alt={block.alt || block.text || ''} loading="lazy" />{block.text && <figcaption>{block.text}</figcaption>}</figure> : null;
     if (block.type === 'heading') return <h2 key={index}>{rich(block)}</h2>;
     if (block.type === 'list') return <p className="content-list-item" key={index}>{rich(block)}</p>;

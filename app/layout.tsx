@@ -13,6 +13,7 @@ import {DEFAULT_DESCRIPTION, DEFAULT_TITLE, pageMetadata, SITE_URL} from '@/lib/
 import siteInfo from '@/data/site-info.json';
 import {publicRecords} from '@/lib/cms/public';
 import {headers} from 'next/headers';
+import {motionValue} from '@/lib/motion';
 import {schemaTypes} from '@/lib/cms/validation';
 export const dynamic='force-dynamic';
 
@@ -38,5 +39,5 @@ export default async function RootLayout({children}: {children: React.ReactNode}
   const custom=item?.data.schema_json?JSON.parse(item.data.schema_json):null;const customTypes=schemaTypes(custom);
   const company=rows.find(r=>r.kind==='company')?.data.schema_json;const companySchema=company?JSON.parse(company):null;schemaTypes(companySchema).forEach(type=>customTypes.add(type));
   const graph=(businessData(site)['@graph'] as any[]).filter(node=>!Array.from(schemaTypes(node)).some(type=>customTypes.has(type)));
-  return <html lang="vi"><body>{!path.startsWith('/admin')&&<JsonLd data={{'@context':'https://schema.org','@graph':graph}}/>}{companySchema&&!path.startsWith('/admin')&&<JsonLd data={companySchema}/>}{custom&&['page','seo','product_category'].includes(item?.kind)&&<JsonLd data={custom}/>}<NextIntlClientProvider messages={messages}><SiteInfoProvider value={site}><PublicChrome position="header"/><main id="main-content">{children}</main><PublicChrome position="footer"/></SiteInfoProvider></NextIntlClientProvider></body></html>;
+  return <html lang="vi" data-motion={motionValue(rows.find(r=>r.kind==='slider_settings')?.data)}><body>{!path.startsWith('/admin')&&<JsonLd data={{'@context':'https://schema.org','@graph':graph}}/>}{companySchema&&!path.startsWith('/admin')&&<JsonLd data={companySchema}/>}{custom&&['page','seo','product_category'].includes(item?.kind)&&<JsonLd data={custom}/>}<NextIntlClientProvider messages={messages}><SiteInfoProvider value={site}><PublicChrome position="header"/><main id="main-content">{children}</main><PublicChrome position="footer"/></SiteInfoProvider></NextIntlClientProvider></body></html>;
 }

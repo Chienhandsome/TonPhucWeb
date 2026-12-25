@@ -1,28 +1,63 @@
-/* Animation nhẹ (23/12/2026). Mỗi khối chạy một lần, dưới 0,5 giây; globals.css tắt hết khi khách chọn giảm chuyển động. */
-@keyframes reveal-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* Animation nhẹ (23/12/2026, bổ sung 25/12/2026). globals.css tắt hết khi khách chọn giảm chuyển động.
+   Admin bật/tắt từng nhóm: tên nhóm nằm trong html[data-motion], xem lib/motion.ts. */
+@keyframes reveal-up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 @keyframes panel-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes menu-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes mascot-hello{0%,100%{transform:none}20%{transform:translateY(-7px) rotate(-9deg)}45%{transform:translateY(-3px) rotate(9deg)}70%{transform:translateY(-4px) rotate(-5deg)}}
 
 .reveal-wait{opacity:0}
-.reveal-in{animation:reveal-up .45s ease-out var(--reveal-delay,0ms) both}
+.reveal-in{animation:reveal-up .8s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms) both}
 
-.home-banner.has-moved .banner-slide.is-active .banner-caption>*{animation:reveal-up .4s ease-out both}
-.home-banner.has-moved .banner-slide.is-active .banner-cta{animation-delay:.08s}
+[data-motion~=on] .banner-slide.is-active .banner-caption>*{animation:caption-in .7s cubic-bezier(.2,.7,.2,1) .15s both}
+@keyframes caption-in{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+[data-motion~=on] .banner-slide.is-active .banner-cta{animation-delay:.35s}
 
 .category-tile svg,.text-link svg,.product-card-bottom svg,.banner-cta svg,.home-news-list svg{transition:transform .18s}
-.product-card{transition:box-shadow .2s,border-color .2s,transform .2s}
+.product-card,.category-tile{transition:box-shadow .3s,border-color .3s,background .3s,transform .3s}
 @media(hover:hover){
- .product-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px #132c421f}
- .category-tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px #132c4217}
+ .product-card:hover{transform:translateY(-8px);box-shadow:0 20px 38px #132c4238}
+ .product-card:hover .product-image img{transform:scale(1.08)}
+ .news-card:hover .news-image img{transform:scale(1.08)}
+ .category-tile:hover{transform:translateY(-6px);box-shadow:0 14px 28px #132c422e}
  .category-tile:hover>svg,.text-link:hover svg,.product-card-bottom:hover svg,.banner-cta:hover svg,.home-news-list a:hover svg{transform:translateX(4px)}
 }
 .button:active,.product-action:active,.cluster-item:active,.category-tile:active,.chat-action:active,.banner-cta:active{transform:scale(.97)}
 
-.chat-panel{animation:panel-in .2s ease-out}
-.chat-teaser{animation:panel-in .25s ease-out}
-.cluster-ask.is-hello .cluster-circle img{animation:mascot-hello 1s ease-in-out .15s 1}
-@media(max-width:600px){.main-navigation.is-open{animation:menu-in .2s ease-out}}
+.detail-image{overflow:hidden}
+.detail-image img{transition:transform .3s}
+@media(hover:hover){.detail-image:hover img{transform:scale(1.08)}}
+
+[data-motion~=panels] .chat-panel{animation:panel-in .2s ease-out}
+[data-motion~=panels] .chat-teaser{animation:panel-in .25s ease-out}
+[data-motion~=panels] .callback-form{animation:menu-in .25s ease-out}
+.callback-done{display:flex;align-items:center;gap:12px}
+.callback-check{flex-shrink:0;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.callback-check circle{fill:#2e7d4f;stroke:none}
+.callback-check path{stroke-dasharray:1}
+[data-motion~=panels] .callback-check{animation:check-pop .3s ease-out}
+[data-motion~=panels] .callback-check path{animation:check-draw .35s ease-out .2s both}
+@keyframes check-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes check-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+[data-motion~=mascot] .cluster-ask.is-hello .cluster-circle img{animation:mascot-hello 1s ease-in-out .15s 1}
+@media(max-width:600px){[data-motion~=panels] .main-navigation.is-open{animation:menu-in .2s ease-out}}
+
+/* Hai hiệu ứng để tắt sẵn. */
+@media(prefers-reduced-motion:no-preference){
+ [data-motion~=banner_zoom] .banner-image-link{overflow:hidden}
+ [data-motion~=banner_zoom] .banner-image-link img{transition:transform .8s ease-out}
+ [data-motion~=banner_zoom] .is-ready .is-active .banner-image-link img{transform:scale(1.03);transition:transform var(--banner-delay,6s) linear}
+}
+.cluster-call.is-ringing .cluster-circle::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--call-green);pointer-events:none;animation:call-ring 1.2s ease-out 2 both}
+@keyframes call-ring{from{opacity:.8;transform:none}to{opacity:0;transform:scale(1.6)}}
+
+/* Tắt nhóm "Thẻ, ảnh và nút": giữ đổi màu khi rê chuột, bỏ mọi dịch chuyển. */
+html:not([data-motion~=cards]) :is(.product-card,.category-tile,.news-card,.detail-image,.cluster-item,.button,.product-action,.chat-action,.banner-cta),
+html:not([data-motion~=cards]) :is(.product-card,.category-tile,.news-card,.detail-image,.text-link,.banner-cta,.home-news-list) :is(img,svg),
+html:not([data-motion~=cards]) .cluster-item .cluster-circle{transform:none!important;transition:none!important}
+/* Công tắc tổng tắt: dừng tất cả, kể cả cuộn mượt. */
+html[data-motion=off]{scroll-behavior:auto}
+html[data-motion=off] :is(*,*::before,*::after){animation:none!important;transition:none!important}
 
 .home-mobile-banner{display:none}
 @media(max-width:600px){.home-mobile-banner{display:block;width:100%;height:auto}}

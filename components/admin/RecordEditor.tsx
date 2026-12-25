@@ -16,6 +16,7 @@ import {
 } from "@/lib/cms/config";
 import { mapEmbedUrlError, schemaJsonError } from "@/lib/cms/validation";
 import { redirectChanges } from "@/lib/cms/redirects";
+import { motionDefaults } from "@/lib/motion";
 import AiDraftPanel from "./AiDraftPanel";
 import BlockEditor from "./BlockEditor";
 import MediaLibrary from "./MediaLibrary";
@@ -30,15 +31,19 @@ export default function RecordEditor({
   records: CmsRecord[];
   onDone: (note?: string) => void;
 }) {
+  // Ô chưa từng lưu phải hiện đúng mặc định mà trang công khai đang dùng.
+  const isSettings = module.kind === "slider_settings";
+  const defaults =
+    isSettings
+      ? { delay: 6, autoplay: true, ...motionDefaults }
+      : {};
   const [form, setForm] = useState<any>({
       ...record,
       kind: module.kind,
       title: record.title || (module.singleton ? module.label : ""),
       slug: record.slug || module.fixedSlug || "",
       data: {
-        ...(module.kind === "slider_settings"
-          ? { delay: 6, autoplay: true }
-          : {}),
+        ...defaults,
         ...(record.data || {}),
       },
       status: record.status || "draft",
@@ -395,6 +400,7 @@ export default function RecordEditor({
             id={`field-${field.key}`}
             type="checkbox"
             checked={!!v}
+            disabled={!!field.requires && !form.data[field.requires]}
             onChange={(e) => change(field.key, e.target.checked)}
           />
         ) : (
@@ -452,7 +458,8 @@ export default function RecordEditor({
           Hủy / trở lại
         </button>
       </div>
-      <section className="cms-step">
+      {/* Bảng công tắc có tên và đường dẫn cố định nên vào thẳng phần cài đặt. */}
+      {!isSettings && <><section className="cms-step">
         <h3 className="cms-step-head">
           <span className="cms-step-number">1</span> Tên và đường dẫn
         </h3>
@@ -549,10 +556,10 @@ export default function RecordEditor({
       <p className="cms-note">
         Nháp chỉ cần tiêu đề. Các trường thiếu được cảnh báo; không tự điền
         thông số.{module.kind === "product" && " Giá trên web luôn ghi “Liên hệ”. Sản phẩm chưa có mô tả thì khách chưa thấy."}
-      </p>
+      </p></>}
       <section className="cms-step">
         <h3 className="cms-step-head">
-          <span className="cms-step-number">2</span> Nội dung
+          {isSettings ? "Bật hoặc tắt" : <><span className="cms-step-number">2</span> Nội dung</>}
         </h3>
         {module.kind === "article" && (
           <AiDraftPanel
@@ -670,7 +677,7 @@ export default function RecordEditor({
                 ? "Lưu và hiển thị"
                 : "Xuất bản"}
           </button>
-          {record.id && (
+          {record.id && !isSettings && (
             <button
               type="button"
               disabled={busy}
@@ -685,7 +692,8 @@ export default function RecordEditor({
               Xem trước bản đã lưu
             </button>
           )}
-          {record.id && (
+          {/* Ẩn bản cài đặt sẽ đưa web về mặc định, dễ hiểu nhầm là tắt hiệu ứng. */}
+          {record.id && !isSettings && (
             <button
               type="button"
               disabled={busy}
@@ -724,6 +732,7 @@ export default function RecordEditor({
                   )
                     setForm({
                       ...h.snapshot,
+                      data: { ...defaults, ...h.snapshot.data },
                       id: form.id,
                       version: form.version,
                       deleted_at: form.deleted_at,

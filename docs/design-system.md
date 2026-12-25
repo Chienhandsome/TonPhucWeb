@@ -110,14 +110,20 @@ Trình tự section và lựa chọn sản phẩm tiêu biểu được điều 
 Desktop 54px, mobile 48px, có nhãn trợ năng, tooltip khi hover/focus và khoảng cách safe-area.
 Không có rung/nhấp nháy tự động; hover nhấc nhẹ và tắt chuyển động khi người dùng chọn giảm chuyển động.
 
-### Animation — đã triển khai ở local 23/12/2026
+### Animation — 23/12/2026, bổ sung và thêm công tắc 25/12/2026
 
 Toàn bộ nằm trong `app/motion.css`; không dùng thư viện animation. `globals.css` tắt hết khi khách chọn giảm chuyển động.
 
-- Trang chủ: khối có `data-reveal` và từng thẻ trong `data-reveal-group` hiện dần, trượt 12px, lệch 60ms, một lần
+- Bật/tắt ở admin → Cài đặt → Banner và hiệu ứng (bản ghi `slider_settings`, các ô `motion*`; mặc định ở `lib/motion.ts`).
+  Layout ghi nhóm đang bật vào `html[data-motion]`, công tắc tổng tắt thì là `off`. Hiệu ứng mới phải gắn vào một nhóm.
+- Thêm 25/12/2026: form báo giá mở mượt và vẽ dấu tích khi gửi xong; ảnh sản phẩm phóng nhẹ khi rê chuột; hiện dần ở
+  "Sản phẩm cùng loại", Giới thiệu và Tin tức.
+- Tắt sẵn, chỉ chạy khi admin bật: ảnh banner phóng chậm 3% (có thể che chữ sát mép) và vòng sáng nút Gọi (2 lần, một lần mỗi phiên).
+
+- Trang chủ: khối có `data-reveal` và từng thẻ trong `data-reveal-group` hiện dần, trượt 40px trong 0,8 giây, lệch 120ms, một lần
   (`RevealOnScroll`). Chỉ khối nằm dưới màn hình mới bị ẩn trước, và chỉ sau khi JS chạy.
-- Banner: slide đầu hiện ngay; từ lần chuyển sau, chữ và nút trượt lên 0,4 giây.
-- Thẻ nhấc nhẹ khi rê chuột, nút lún nhẹ khi chạm; menu điện thoại và khung chat trượt mở 0,2 giây.
+- Banner: chữ và nút trượt vào từ trái 0,7 giây, cả slide đầu khi mở trang. Người dùng yêu cầu làm hiệu ứng rõ hơn 25/12/2026.
+- Thẻ sản phẩm nhấc 8px, bóng đậm, ảnh phóng 8% khi rê chuột, nút lún nhẹ khi chạm; menu điện thoại và khung chat trượt mở 0,2 giây.
 - Bé Ga Lạnh vẫy một lần khi bong bóng mời đầu tiên hiện. Không rung/nhấp nháy liên tục, không parallax;
   không thêm hiệu ứng xuất hiện ở trang danh mục và tìm kiếm.
 

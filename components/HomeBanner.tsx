@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState, type CSSProperties} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {UpRightIcon as ArrowUpRight} from '@/components/FlatIcons';
@@ -20,11 +20,11 @@ type BannerSlide = {
   buttonLabel?:string;
 };
 
-export default function HomeBanner({slides,delay=6000,autoplayEnabled=true,background=''}: {background?:string;slides: BannerSlide[];delay?:number;autoplayEnabled?:boolean}) {
+export default function HomeBanner({slides,delay=6000,autoplayEnabled:autoplaySetting=true,animated=true,background=''}: {background?:string;slides: BannerSlide[];delay?:number;autoplayEnabled?:boolean;animated?:boolean}) {
+  // Admin tắt hiệu ứng thì banner không tự chuyển và đổi slide ngay, không trượt/mờ.
+  const autoplayEnabled = autoplaySetting && animated;
   const t = useTranslations('Banner');
   const [selected, setSelected] = useState(0);
-  // Slide đầu hiện ngay; chỉ các lần đổi slide sau mới có hiệu ứng chữ.
-  const [moved, setMoved] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const plugins = useMemo(() => [
@@ -32,7 +32,7 @@ export default function HomeBanner({slides,delay=6000,autoplayEnabled=true,backg
       stopOnMouseEnter: true, rootNode: root => root.parentElement}),
     Fade({breakpoints: {'(max-width: 600px)': {active: false}}}),
   ], [delay]);
-  const [viewportRef, api] = useEmblaCarousel({loop: true, duration: 25, watchFocus: false,
+  const [viewportRef, api] = useEmblaCarousel({loop: true, duration: animated ? 25 : 0, watchFocus: false,
     breakpoints: {'(prefers-reduced-motion: reduce)': {duration: 0}}}, plugins);
 
   useEffect(() => {
@@ -40,7 +40,6 @@ export default function HomeBanner({slides,delay=6000,autoplayEnabled=true,backg
     const autoplay = api.plugins().autoplay;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
-      if (api.selectedScrollSnap() !== api.previousScrollSnap()) setMoved(true);
       setSelected(api.selectedScrollSnap());
       syncFocus();
     };
@@ -55,7 +54,7 @@ export default function HomeBanner({slides,delay=6000,autoplayEnabled=true,backg
     const onPlay = () => setPlaying(true);
     const onStop = () => setPlaying(false);
     const respectMotion = () => {
-      setReducedMotion(preference.matches);
+      setReducedMotion(preference.matches || !animated);
       if (preference.matches||!autoplayEnabled) autoplay.stop();
       else if (!document.hidden) autoplay.play();
     };
@@ -78,7 +77,7 @@ export default function HomeBanner({slides,delay=6000,autoplayEnabled=true,backg
       document.removeEventListener('visibilitychange', visibility);
       autoplay.stop();
     };
-  }, [api,autoplayEnabled]);
+  }, [api,autoplayEnabled,animated]);
 
   const navigate = useCallback((destination: number) => {
     if (!api) return;
@@ -93,7 +92,7 @@ export default function HomeBanner({slides,delay=6000,autoplayEnabled=true,backg
   };
 
   if (!slides.length) return null;
-  return <section className={`home-banner${moved ? ' has-moved' : ''}`} style={background ? {backgroundImage: `url("${background}")`, backgroundSize: 'cover', backgroundPosition: 'center'} : undefined} aria-label={t('label')} aria-roledescription={t('carousel')}
+  return <section className={`home-banner${api ? ' is-ready' : ''}`} style={{'--banner-delay': `${delay}ms`, ...(background ? {backgroundImage: `url("${background}")`, backgroundSize: 'cover', backgroundPosition: 'center'} : {})} as CSSProperties} aria-label={t('label')} aria-roledescription={t('carousel')}
     onFocusCapture={() => api?.plugins().autoplay.stop()}
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) resume(event.currentTarget); }}
     onMouseLeave={event => resume(event.currentTarget)}

@@ -46,6 +46,7 @@ const navIcons: Record<string, FlatIcon> = {
   tags: Tag,
   trang: FileText,
   banner: Images,
+  "cai-dat-slider": Images,
   "anh-he-thong": ImageIcon,
   "thu-vien": ImagePlus,
   "thung-rac": Trash2,
@@ -59,7 +60,7 @@ const navIcons: Record<string, FlatIcon> = {
   "nhat-ky": History,
   "tai-khoan": UserRound,
 };
-const settingKinds = ["company", "social", "seo", "redirect"];
+const settingKinds = ["company", "social", "slider_settings", "seo", "redirect"];
 // Cấu hình hệ thống: máy chủ không cho đưa vào thùng rác.
 const noTrashKinds = [
   "page",
@@ -864,7 +865,7 @@ function AdminWorkspace({
                   </button>
                 )}
                 {module?.kind === "slider" && (
-                  <Link href="/admin/cai-dat-slider">Cài đặt tự chuyển</Link>
+                  <Link href="/admin/cai-dat-slider">Cài đặt banner và hiệu ứng</Link>
                 )}
                 {module?.kind === "product" && (
                   <Link href="/admin/du-lieu">Tải dữ liệu về</Link>
@@ -1159,7 +1160,8 @@ function AdminWorkspace({
                             >
                               Sửa
                             </button>
-                            <button
+                            {/* Ẩn bản cài đặt sẽ đưa web về mặc định, không phải tắt hiệu ứng. */}
+                            {!(r.kind === "slider_settings" && r.status === "published") && <button
                               disabled={locked}
                               onClick={() =>
                                 saveRecord(
@@ -1178,7 +1180,7 @@ function AdminWorkspace({
                               }
                             >
                               {r.status === "published" ? "Ẩn" : "Hiện"}
-                            </button>
+                            </button>}
                             {!noTrashKinds.includes(r.kind) && (
                               <button
                                 className="cms-danger"

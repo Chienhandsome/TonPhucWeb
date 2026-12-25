@@ -2,6 +2,13 @@
 
 Cập nhật: 25/12/2026. Trạng thái tại thời điểm bàn giao, không phải monitor live.
 
+## Hiệu ứng và công tắc trong admin — 25/12/2026
+
+- Thêm mục "Banner và hiệu ứng" (thay "Cài đặt slider", vẫn `/admin/cai-dat-slider`): công tắc tổng, 6 công tắc riêng, banner tự chuyển. Không cần migration; bản ghi cũ dùng mặc định.
+- Hiệu ứng mới: xem mục Animation trong [design-system.md](design-system.md). Ảnh banner phóng chậm và nút Gọi gây chú ý tắt sẵn.
+- Đã kiểm: tsc, 75 test Node, build bản sao tạm, lưu công tắc qua admin với Supabase giả, trang công khai ở máy tính và điện thoại (giả lập).
+- Chưa kiểm: lưu bằng tài khoản và database thật, điện thoại thật. Phát hành bằng cách đẩy lên `main`.
+
 ## Bỏ thanh trên cùng — 25/12/2026
 
 - Theo yêu cầu người dùng, bỏ thanh "Vật tư điện lạnh · TP. Hồ Chí Minh / Zalo" ở đầu trang vì trùng thông tin. Phát hành bằng cách đẩy lên `main` (Vercel tự build).

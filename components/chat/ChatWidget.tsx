@@ -7,6 +7,7 @@ import {FormEvent, useEffect, useRef, useState} from 'react';
 import {PhoneIcon as Phone} from '@/components/FlatIcons';
 import {useSiteInfo} from '@/components/SiteInfoProvider';
 import {CHAT_LIMITS, chatPayload} from '@/lib/chat';
+import {motionAllowed} from '@/lib/motion';
 
 type ChatLinkItem = {title: string; url: string; kind: 'product' | 'article'};
 type Msg = {role: 'user' | 'assistant'; text: string; links?: ChatLinkItem[]; offer?: boolean; error?: boolean; streaming?: boolean};
@@ -33,6 +34,23 @@ export default function ChatWidget() {
   const [teaser, setTeaser] = useState(-1);
   const [teaserHeld, setTeaserHeld] = useState(false);
   const teaserCount = (t.raw('teasers') as string[]).length;
+  // Nút Gọi gây chú ý: chạy một lần mỗi phiên, chỉ khi admin bật.
+  const [ringing, setRinging] = useState(false);
+  useEffect(() => {
+    try {
+      if (!motionAllowed('call') || sessionStorage.getItem('tp-call-ring')) return;
+    } catch {
+      return;
+    }
+    const start = setTimeout(() => {
+      setRinging(true);
+      try {
+        sessionStorage.setItem('tp-call-ring', '1');
+      } catch {}
+    }, 2000);
+    const stop = setTimeout(() => setRinging(false), 5000);
+    return () => { clearTimeout(start); clearTimeout(stop); };
+  }, []);
 
   useEffect(() => {
     if (teaserHeld || teaser >= teaserCount) return;
@@ -225,7 +243,7 @@ export default function ChatWidget() {
     <>
       {!open && (
         <aside className="contact-cluster" aria-label={t('cluster')}>
-          <a className="cluster-item cluster-call" href={`tel:${contact.phone}`} aria-label={t('callAria', {phone: phoneText})}>
+          <a className={`cluster-item cluster-call${ringing ? ' is-ringing' : ''}`} href={`tel:${contact.phone}`} aria-label={t('callAria', {phone: phoneText})}>
             <span className="cluster-circle" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
             </span>

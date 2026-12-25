@@ -41,7 +41,7 @@ export default function CallbackForm({slug, phoneText}: {slug: string; phoneText
     }
   }
 
-  if (done) return <p className="callback-done" role="status" tabIndex={-1} ref={doneRef}>{done}</p>;
+  if (done) return <p className="callback-done" role="status" tabIndex={-1} ref={doneRef}><svg className="callback-check" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.4 3.4L17.2 9" pathLength={1}/></svg><span>{done}</span></p>;
   return <div className="callback">
     <button type="button" className="button callback-open" aria-expanded={open} aria-controls="callback-form" onClick={() => setOpen(!open)}>{t('open')}</button>
     {open && <form id="callback-form" className="callback-form" onSubmit={submit}>
